@@ -2,7 +2,7 @@ import "dotenv/config";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import OpenAI from "openai";
+import { PollyClient, SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
 import { Content, ContentConnection } from "../lib/data";
 import { execSync } from "child_process";
 import { Node } from "unist";
@@ -12,17 +12,19 @@ import TTSAudio from "../lib/data/TTSAudio";
 import { VC } from "../lib/VC";
 import { db } from "../lib/db";
 
-// Open AI only allows TTS queries with a maximum of 4096 characters.
-const MAX_CHAR_LENGTH = 4096;
-const MODEL = "tts-1-hd";
-const VOICE = "echo";
+// Amazon Polly bills at most 3000 characters per SynthesizeSpeech request.
+const MAX_CHAR_LENGTH = 3000;
+const ENGINE = "generative";
+const VOICE = "Matthew";
 
 // A safety net for the scheduled run: if something makes every item look
 // changed, we record a handful rather than the whole site. The rest are picked
 // up on later runs.
 const DEFAULT_MAX_RECORDINGS = 10;
 
-const openai = new OpenAI();
+// Credentials come from the environment (AWS_ACCESS_KEY_ID and
+// AWS_SECRET_ACCESS_KEY in .env) or ~/.aws. us-east-1 has every Polly engine.
+const polly = new PollyClient({ region: "us-east-1" });
 const tempDir = path.resolve("./temp");
 
 async function main() {
@@ -105,7 +107,7 @@ async function main() {
 function hashScript(sections: ContentSection[]): string {
   return crypto
     .createHash("sha256")
-    .update(JSON.stringify({ model: MODEL, voice: VOICE, sections }))
+    .update(JSON.stringify({ engine: ENGINE, voice: VOICE, sections }))
     .digest("hex");
 }
 
@@ -195,17 +197,26 @@ class ScriptWriter {
       const segment = segments[i];
       switch (segment.kind) {
         case "string":
-          const mp3 = await openai.audio.speech.create({
-            model: MODEL,
-            voice: VOICE,
-            input: segment.text,
-          });
+          const response = await polly.send(
+            new SynthesizeSpeechCommand({
+              Engine: ENGINE,
+              VoiceId: VOICE,
+              OutputFormat: "mp3",
+              TextType: "text",
+              Text: segment.text,
+            }),
+          );
+          if (response.AudioStream == null) {
+            throw new Error("Polly returned no audio");
+          }
 
           if (!fs.existsSync(tempDir)) {
             fs.mkdirSync(tempDir);
           }
 
-          const buffer = Buffer.from(await mp3.arrayBuffer());
+          const buffer = Buffer.from(
+            await response.AudioStream.transformToByteArray(),
+          );
           const tempFile = path.join(tempDir, `chunk_${i}.mp3`);
           await fs.promises.writeFile(tempFile, buffer);
           files.push(tempFile);
@@ -221,7 +232,7 @@ class ScriptWriter {
   mergeSections(sections: ContentSection[]): ContentSection[] {
     const mergedSections: ContentSection[] = [];
     let buffer: string[] = [];
-    for (const section of sections) {
+    for (const section of sections.flatMap(splitLongSection)) {
       if (section.kind === "audio") {
         if (buffer.length > 0) {
           mergedSections.push({ kind: "string", text: buffer.join("\n") });
@@ -232,7 +243,7 @@ class ScriptWriter {
         const totalLength =
           buffer.reduce((acc, str) => acc + str.length + 1, 0) +
           section.text.length;
-        if (totalLength > MAX_CHAR_LENGTH) {
+        if (totalLength > MAX_CHAR_LENGTH && buffer.length > 0) {
           mergedSections.push({ kind: "string", text: buffer.join("\n") });
           buffer = [section.text];
         } else {
@@ -288,6 +299,47 @@ class ScriptWriter {
       }
     });
   }
+}
+
+// A single paragraph can be longer than one request allows. Split it between
+// sentences, or between words if a single sentence is too long.
+function splitLongSection(section: ContentSection): ContentSection[] {
+  if (section.kind !== "string" || section.text.length <= MAX_CHAR_LENGTH) {
+    return [section];
+  }
+  const pieces: string[] = [];
+  let current = "";
+  const sentences = section.text.split(/(?<=[.!?]["')\]]*\s+)/);
+  for (const sentence of sentences.flatMap(splitLongSentence)) {
+    if (current.length + sentence.length > MAX_CHAR_LENGTH) {
+      pieces.push(current);
+      current = "";
+    }
+    current += sentence;
+  }
+  if (current.length > 0) {
+    pieces.push(current);
+  }
+  return pieces.map((text) => ({ kind: "string", text }));
+}
+
+function splitLongSentence(sentence: string): string[] {
+  if (sentence.length <= MAX_CHAR_LENGTH) {
+    return [sentence];
+  }
+  const pieces: string[] = [];
+  let current = "";
+  for (const word of sentence.split(/(?<=\s)/)) {
+    if (current.length + word.length > MAX_CHAR_LENGTH && current.length > 0) {
+      pieces.push(current);
+      current = "";
+    }
+    current += word;
+  }
+  if (current.length > 0) {
+    pieces.push(current);
+  }
+  return pieces;
 }
 
 main().catch((error) => {
