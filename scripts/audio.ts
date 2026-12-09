@@ -63,6 +63,15 @@ async function main() {
       if (existingHash === textHash) {
         continue;
       }
+      // Recorded by OpenAI from text that hasn't changed since. Keep that
+      // recording, in the old voice, rather than recording it again.
+      if (existingHash === legacyOpenAIHash(sections)) {
+        console.log(`Keeping OpenAI audio for ${content.slug()}`);
+        if (!dryRun) {
+          SET_TTS_HASH.run({ contentId: parseInt(content.id(), 10), textHash });
+        }
+        continue;
+      }
       // Audio recorded before we tracked hashes. If it's newer than the last
       // edit, assume it matches the current text and adopt the hash rather
       // than paying to record it again.
@@ -102,12 +111,22 @@ async function main() {
   }
 }
 
-// Everything that determines what the recording sounds like. If none of it has
-// changed, neither has the audio.
+// The text that gets spoken. The voice is left out on purpose: changing voices
+// should not re-record the whole site, so existing audio keeps the voice it
+// was recorded in until its text changes.
 function hashScript(sections: ContentSection[]): string {
   return crypto
     .createHash("sha256")
-    .update(JSON.stringify({ engine: ENGINE, voice: VOICE, sections }))
+    .update(JSON.stringify({ sections }))
+    .digest("hex");
+}
+
+// How hashes were computed while we recorded with OpenAI's tts-1-hd. A stored
+// hash that matches this means the audio is current, just in the old voice.
+function legacyOpenAIHash(sections: ContentSection[]): string {
+  return crypto
+    .createHash("sha256")
+    .update(JSON.stringify({ model: "tts-1-hd", voice: "echo", sections }))
     .digest("hex");
 }
 
