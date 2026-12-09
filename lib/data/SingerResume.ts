@@ -8,7 +8,7 @@ export type ResumeEntry = {
   title: string;
   start_date: string;
   end_date: string;
-  tickets_url: string | undefined;
+  ticket_url?: string;
   sung_in_translation: boolean;
   company: string;
 };

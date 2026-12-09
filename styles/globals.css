@@ -318,6 +318,26 @@ body {
   }
 }
 
+.markdown .upcoming-show {
+  margin-bottom: 1.2rem;
+}
+
+.markdown .upcoming-show p {
+  margin-bottom: 0;
+}
+
+.markdown .upcoming-title {
+  font-weight: 600;
+}
+
+.markdown .upcoming-title i {
+  font-weight: 600;
+}
+
+.markdown .upcoming-details {
+  color: rgb(17 17 17 / 0.75);
+}
+
 .markdown .resume-note {
   font-size: 1rem;
   margin-top: 0.6rem;
