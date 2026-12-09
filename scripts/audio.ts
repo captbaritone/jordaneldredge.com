@@ -111,9 +111,10 @@ async function main() {
   }
 }
 
-// The text that gets spoken. The voice is left out on purpose: changing voices
-// should not re-record the whole site, so existing audio keeps the voice it
-// was recorded in until its text changes.
+// The text that gets spoken, before it is split into chunks for the API. The
+// voice is left out on purpose: changing voices should not re-record the whole
+// site, so existing audio keeps the voice it was recorded in until its text
+// changes.
 function hashScript(sections: ContentSection[]): string {
   return crypto
     .createHash("sha256")
@@ -121,13 +122,51 @@ function hashScript(sections: ContentSection[]): string {
     .digest("hex");
 }
 
-// How hashes were computed while we recorded with OpenAI's tts-1-hd. A stored
-// hash that matches this means the audio is current, just in the old voice.
+// How hashes were computed while we recorded with OpenAI's tts-1-hd: over the
+// text merged into OpenAI's 4096-character chunks. A stored hash that matches
+// this means the audio is current, just in the old voice.
 function legacyOpenAIHash(sections: ContentSection[]): string {
   return crypto
     .createHash("sha256")
-    .update(JSON.stringify({ model: "tts-1-hd", voice: "echo", sections }))
+    .update(
+      JSON.stringify({
+        model: "tts-1-hd",
+        voice: "echo",
+        sections: legacyMergeSections(sections),
+      }),
+    )
     .digest("hex");
+}
+
+// The chunking used for OpenAI, kept exactly (quirks included) so that
+// legacyOpenAIHash reproduces the hashes it stored.
+function legacyMergeSections(sections: ContentSection[]): ContentSection[] {
+  const MAX = 4096;
+  const mergedSections: ContentSection[] = [];
+  let buffer: string[] = [];
+  for (const section of sections) {
+    if (section.kind === "audio") {
+      if (buffer.length > 0) {
+        mergedSections.push({ kind: "string", text: buffer.join("\n") });
+        buffer = [];
+      }
+      mergedSections.push(section);
+    } else {
+      const totalLength =
+        buffer.reduce((acc, str) => acc + str.length + 1, 0) +
+        section.text.length;
+      if (totalLength > MAX) {
+        mergedSections.push({ kind: "string", text: buffer.join("\n") });
+        buffer = [section.text];
+      } else {
+        buffer.push(section.text);
+      }
+    }
+  }
+  if (buffer.length > 0) {
+    mergedSections.push({ kind: "string", text: buffer.join("\n") });
+  }
+  return mergedSections;
 }
 
 const GET_TTS_HASH = db.prepare<
@@ -164,7 +203,8 @@ class ScriptWriter {
     this._vc = vc;
   }
 
-  // The sections that will be spoken, in order.
+  // The sections that will be spoken, in order, before they are merged into
+  // request-sized chunks.
   script(content: Content): ContentSection[] {
     const node = content.content().cloneAst();
     this.cleanForRecording(node);
@@ -174,13 +214,12 @@ class ScriptWriter {
         new Date(content.date()),
       )}\n\n`,
     };
-    const sections = this.asSections(node);
-    return this.mergeSections([header, ...sections]);
+    return [header, ...this.asSections(node)];
   }
 
-  async record(content: Content, mergedSections: ContentSection[]) {
+  async record(content: Content, sections: ContentSection[]) {
     console.log(`Recording ${content.title()}`);
-    const files = await this.generateAudioChunks(mergedSections);
+    const files = await this.generateAudioChunks(this.mergeSections(sections));
 
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir);
