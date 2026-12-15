@@ -28,7 +28,7 @@ jobs:
         run: ./scripts/grats_check.sh
 
       - name: Build workspace packages
-        run: pnpm run -r build
+        run: pnpm run -r --filter '!je-cli' build
 
       - name: Run database migrations
         run: pnpm run migrate

@@ -1,5 +1,5 @@
 import { db } from "../../lib/db";
-import { SCHEMA } from "../../lib/services/search/CompilerConfig";
+import { getSchema } from "../../lib/services/search/CompilerConfig";
 import { createSearchIndexWithTriggers } from "search-query-dsl";
 
 /**
@@ -130,7 +130,7 @@ export async function migrate() {
   console.log("Created content auxiliary tables");
 
   // Create FTS (Full Text Search) table and triggers using search-query-dsl
-  const ftsSQL = createSearchIndexWithTriggers(SCHEMA);
+  const ftsSQL = createSearchIndexWithTriggers(getSchema(false));
   db.exec(ftsSQL);
 
   console.log("Created FTS table and triggers");
