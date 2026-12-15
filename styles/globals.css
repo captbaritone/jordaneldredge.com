@@ -81,9 +81,13 @@ next-route-announcer {
 /* A thin accent bar across the top of every page in the main layout
    (app/(main)/NavigationBar.tsx). While a page is loading, a soft glint of
    light sweeps along it. It waits 120ms so quick navigations show nothing,
-   and when loading ends it freezes and fades rather than snapping back. */
+   and when loading ends it freezes and fades rather than snapping back.
+
+   It sits at the top of the page, not the screen, and scrolls away with it:
+   iOS Safari draws the page behind the status bar and Dynamic Island, so a
+   bar fixed to the screen had content scrolling up behind it. */
 .nav-bar {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
