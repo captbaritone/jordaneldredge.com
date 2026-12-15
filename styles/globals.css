@@ -78,9 +78,62 @@ next-route-announcer {
   color: theme("colors.ink");
 }
 
-/* A thin accent bar across the top of every page in the main layout. */
-body:has(.site-shell) {
-  border-top: 3px solid rgb(var(--accent-rgb));
+/* A thin accent bar across the top of every page in the main layout
+   (app/(main)/NavigationBar.tsx). While a page is loading, a soft glint of
+   light sweeps along it. It waits 120ms so quick navigations show nothing,
+   and when loading ends it freezes and fades rather than snapping back. */
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: rgb(var(--accent-rgb));
+}
+
+.nav-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.7),
+    transparent
+  );
+  opacity: 0;
+  transform: translateX(-100%);
+  animation: nav-glint 1.2s cubic-bezier(0.45, 0, 0.25, 1) infinite paused;
+  transition: opacity 300ms;
+}
+
+.nav-bar[data-loading]::after {
+  opacity: 1;
+  animation-play-state: running;
+  transition-delay: 120ms;
+}
+
+@keyframes nav-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+/* Without motion: the whole bar lightens while loading instead. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar::after {
+    animation: none;
+    transform: none;
+    width: 100%;
+    background: rgb(255 255 255 / 0.45);
+  }
 }
 
 /* Site shell — centered readable column: 682px of text plus side padding.

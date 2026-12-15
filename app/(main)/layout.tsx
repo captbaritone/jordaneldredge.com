@@ -4,6 +4,7 @@ import { getSession } from "../../lib/session";
 import LogoutButton from "../LogoutButton";
 import LoginButton from "../LoginButton";
 import SearchIcon from "./SearchIcon";
+import NavigationBar from "./NavigationBar";
 import { ALL } from "../config";
 import type { Metadata } from "next";
 
@@ -19,6 +20,7 @@ export default async function Layout({ children }) {
   const session = await getSession();
   return (
     <div className="site-shell">
+      <NavigationBar />
       <header className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between gap-3 sm:gap-1 pb-2">
         <h1 className="text-site-name font-semibold tracking-[-0.01em]">
           <Link href="/">Jordan Eldredge</Link>
