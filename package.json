@@ -101,7 +101,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "globals": "^16.4.0",
-    "grats": "0.0.0-main-e655d1ae",
+    "grats": "0.0.0-main-ffadeb0a",
     "jest": "^27.5.1",
     "jsdom": "^26.1.0",
     "lodash": "^4.17.21",
