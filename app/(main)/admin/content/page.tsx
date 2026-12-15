@@ -31,7 +31,7 @@ export default async function AdminContent() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-100 text-left">
+            <tr className="bg-gray-100 dark:bg-white/5 text-left">
               <th className="p-2">ID</th>
               <th className="p-2">Title</th>
               <th className="p-2">Type</th>
@@ -52,7 +52,7 @@ export default async function AdminContent() {
                   <td className="p-2 font-medium max-w-xs truncate">
                     <Link
                       href={item.url().path()}
-                      className="text-blue-600 hover:underline"
+                      className="text-blue-600 dark:text-blue-400 hover:underline"
                       target="_blank"
                       title={item.title()}
                     >
@@ -63,10 +63,10 @@ export default async function AdminContent() {
                     <span
                       className={`px-1.5 py-0.5 rounded-full text-xs ${
                         item.pageType() === "post"
-                          ? "bg-blue-100 text-blue-800"
+                          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200"
                           : item.pageType() === "note"
-                            ? "bg-purple-100 text-purple-800"
-                            : "bg-green-100 text-green-800"
+                            ? "bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200"
+                            : "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200"
                       }`}
                     >
                       {item.pageType()}
@@ -83,17 +83,17 @@ export default async function AdminContent() {
                   </td>
                   <td className="p-2">
                     {isDraft && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 text-xs mr-1">
+                      <span className="px-1.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200 text-xs mr-1">
                         Draft
                       </span>
                     )}
                     {isArchived && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-800 text-xs">
+                      <span className="px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-white/5 text-gray-800 dark:text-ink text-xs">
                         Archived
                       </span>
                     )}
                     {!isDraft && !isArchived && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-green-100 text-green-800 text-xs">
+                      <span className="px-1.5 py-0.5 rounded-full bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 text-xs">
                         Published
                       </span>
                     )}
@@ -101,13 +101,13 @@ export default async function AdminContent() {
                   <td className="p-2 whitespace-nowrap">
                     <Link
                       href={`/debug/content/${item.slug()}`}
-                      className="text-blue-600 hover:underline mr-2 text-xs"
+                      className="text-blue-600 dark:text-blue-400 hover:underline mr-2 text-xs"
                     >
                       Debug
                     </Link>
                     <Link
                       href={item.markdownUrl().path()}
-                      className="text-blue-600 hover:underline text-xs"
+                      className="text-blue-600 dark:text-blue-400 hover:underline text-xs"
                       target="_blank"
                     >
                       MD

@@ -28,7 +28,7 @@ export default async function AdminPastes() {
 
       <table className="w-full">
         <thead>
-          <tr className="bg-gray-100">
+          <tr className="bg-gray-100 dark:bg-white/5">
             <th className="px-4 py-2 text-left">ID</th>
             <th className="px-4 py-2 text-left">File Name</th>
             <th className="px-4 py-2 text-left">Author</th>
@@ -44,7 +44,7 @@ export default async function AdminPastes() {
               <td className="px-4 py-2">
                 <Link
                   href={`/paste/${paste.id}/`}
-                  className="text-blue-600 hover:underline"
+                  className="text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   {paste.file_name || "<unnamed>"}
                 </Link>
@@ -53,7 +53,7 @@ export default async function AdminPastes() {
                 {paste.username ? (
                   <Link
                     href={`/admin/users?search=${paste.username}`}
-                    className="text-blue-600 hover:underline"
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
                   >
                     {paste.username}
                   </Link>
@@ -71,13 +71,13 @@ export default async function AdminPastes() {
               <td className="px-4 py-2">
                 <Link
                   href={`/paste/${paste.id}/`}
-                  className="text-blue-600 hover:underline mr-2"
+                  className="text-blue-600 dark:text-blue-400 hover:underline mr-2"
                 >
                   View
                 </Link>
                 <Link
                   href={`/paste/${paste.id}/${paste.file_name}`}
-                  className="text-blue-600 hover:underline mr-2"
+                  className="text-blue-600 dark:text-blue-400 hover:underline mr-2"
                 >
                   Raw
                 </Link>

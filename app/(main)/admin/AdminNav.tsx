@@ -19,7 +19,9 @@ export default function AdminNav() {
       <Link
         href="/admin"
         className={`font-medium hover:underline mr-4 ${
-          isActive("/admin") ? "text-blue-600 font-semibold" : ""
+          isActive("/admin")
+            ? "text-blue-600 dark:text-blue-400 font-semibold"
+            : ""
         }`}
       >
         Dashboard
@@ -28,7 +30,9 @@ export default function AdminNav() {
       <Link
         href="/admin/users"
         className={`hover:underline ${
-          isActive("/admin/users") ? "text-blue-600 font-semibold" : ""
+          isActive("/admin/users")
+            ? "text-blue-600 dark:text-blue-400 font-semibold"
+            : ""
         }`}
       >
         Users
@@ -36,7 +40,9 @@ export default function AdminNav() {
       <Link
         href="/admin/pastes"
         className={`hover:underline ${
-          isActive("/admin/pastes") ? "text-blue-600 font-semibold" : ""
+          isActive("/admin/pastes")
+            ? "text-blue-600 dark:text-blue-400 font-semibold"
+            : ""
         }`}
       >
         Pastes
@@ -44,7 +50,9 @@ export default function AdminNav() {
       <Link
         href="/admin/content"
         className={`hover:underline ${
-          isActive("/admin/content") ? "text-blue-600 font-semibold" : ""
+          isActive("/admin/content")
+            ? "text-blue-600 dark:text-blue-400 font-semibold"
+            : ""
         }`}
       >
         Content

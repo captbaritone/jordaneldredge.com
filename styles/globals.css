@@ -20,11 +20,44 @@
  *     thin bar atop each page, rather than LessWrong's green.
  */
 
+/* Colors, as RGB channels so they can take an alpha:
+   rgb(var(--accent-rgb) / 0.35). Tailwind's ink, muted, paper, rule,
+   rule-strong and accent colors read these too (tailwind.config.js), so the
+   dark palette below recolors both. */
 :root {
-  /* The single brand accent, Spruce (#2f6f68), as RGB channels so it can
-     take an alpha: rgb(var(--accent-rgb) / 0.35). 5.8:1 on white. */
+  --ink-rgb: 33 33 33;
+  /* Secondary text: blockquotes, summaries, details. */
+  --ink-soft: var(--ink-soft);
+  --muted-rgb: 117 117 117;
+  --paper-rgb: 255 255 255;
+  --rule-rgb: 224 224 224;
+  --rule-strong-rgb: 196 196 196;
+  /* The single brand accent, Spruce (#2f6f68). 5.8:1 on white. */
   --accent-rgb: 47 111 104;
+  --selection: rgb(var(--accent-rgb) / 0.18);
+}
 
+/* Dark mode follows the system setting; there's no toggle. It covers pages in
+   the main layout (the ones with a .site-shell). The standalone pages and
+   pastes bring their own light designs, so they stay as they are. Tailwind's
+   dark: variant is scoped the same way (tailwind.config.js). */
+@media (prefers-color-scheme: dark) {
+  :root:has(.site-shell) {
+    /* Dark scrollbars, form controls and audio players. */
+    color-scheme: dark;
+    --ink-rgb: 228 228 226;
+    --ink-soft: rgb(255 255 255 / 0.7);
+    --muted-rgb: 155 155 152; /* 6.5:1 */
+    --paper-rgb: 22 23 22;
+    --rule-rgb: 47 48 47;
+    --rule-strong-rgb: 74 75 74;
+    /* Spruce, lightened to read on the dark paper. 7.1:1. */
+    --accent-rgb: 106 175 167;
+    --selection: rgb(var(--accent-rgb) / 0.3);
+  }
+}
+
+:root {
   /* Type scale. Tailwind's text-body, text-small and text-site-name read
      these too (tailwind.config.js). */
   --text-body: 18.2px;
@@ -61,8 +94,8 @@ html {
 
 body {
   font-family: theme("fontFamily.sans");
-  color: theme("colors.ink");
-  background-color: theme("colors.paper");
+  color: rgb(var(--ink-rgb));
+  background-color: rgb(var(--paper-rgb));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -74,8 +107,8 @@ next-route-announcer {
 }
 
 ::selection {
-  background: rgb(var(--accent-rgb) / 0.18);
-  color: theme("colors.ink");
+  background: var(--selection);
+  color: rgb(var(--ink-rgb));
 }
 
 /* A thin accent bar across the top of every page in the main layout
@@ -289,7 +322,7 @@ next-route-announcer {
 .markdown .post-meta {
   font-size: var(--text-small);
   line-height: var(--leading-small);
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
   margin-top: -0.8rem;
   margin-bottom: 1.9rem;
 }
@@ -299,11 +332,11 @@ next-route-announcer {
 }
 
 .markdown .post-meta a {
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
 }
 
 .markdown .anchor-link {
-  color: theme("colors.ink");
+  color: rgb(var(--ink-rgb));
   opacity: 0;
   padding: 0 0.4rem;
   font-size: 1.4rem;
@@ -377,10 +410,10 @@ next-route-announcer {
 
 /* Blockquotes */
 .markdown blockquote {
-  border-left: 3px solid theme("colors.rule");
+  border-left: 3px solid rgb(var(--rule-rgb));
   padding-left: 1.2rem;
   margin-bottom: var(--text-body);
-  color: rgb(0 0 0 / 0.7);
+  color: var(--ink-soft);
 }
 
 .markdown blockquote > p {
@@ -398,12 +431,12 @@ next-route-announcer {
   font-size: var(--text-small);
   border: 0;
   border-collapse: collapse;
-  border-block: 2px solid theme("colors.ink");
+  border-block: 2px solid rgb(var(--ink-rgb));
   margin: 1.6rem auto;
 }
 
 .markdown table tbody tr:first-child td {
-  border-top: 1px solid theme("colors.ink");
+  border-top: 1px solid rgb(var(--ink-rgb));
   padding-top: 0.6rem;
 }
 
@@ -420,7 +453,7 @@ next-route-announcer {
   width: 100%;
   font-size: 1.1rem;
   margin: 0;
-  border-block: 1px solid theme("colors.rule");
+  border-block: 1px solid rgb(var(--rule-rgb));
 }
 
 .markdown table.resume th {
@@ -435,11 +468,11 @@ next-route-announcer {
 }
 
 .markdown table.resume tbody td {
-  border-top: 1px solid theme("colors.rule");
+  border-top: 1px solid rgb(var(--rule-rgb));
 }
 
 .markdown table.resume tbody tr:first-child td {
-  border-top: 1px solid theme("colors.rule-strong");
+  border-top: 1px solid rgb(var(--rule-strong-rgb));
 }
 
 .markdown table.resume th.role {
@@ -470,7 +503,7 @@ next-route-announcer {
     grid-template-columns: 1fr auto;
     column-gap: 1rem;
     padding: 0.6rem 0;
-    border-top: 1px solid theme("colors.rule");
+    border-top: 1px solid rgb(var(--rule-rgb));
   }
 
   .markdown table.resume tbody tr:first-child {
@@ -498,7 +531,7 @@ next-route-announcer {
   }
 
   .markdown table.resume .company {
-    color: rgb(0 0 0 / 0.7);
+    color: var(--ink-soft);
   }
 }
 
@@ -548,7 +581,7 @@ next-route-announcer {
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  box-shadow: 0 0 0 1px theme("colors.rule");
+  box-shadow: 0 0 0 1px rgb(var(--rule-rgb));
 }
 
 /* Under the strip: the current caption on the left, controls on the right,
@@ -572,7 +605,7 @@ next-route-announcer {
   margin: 0;
   font-size: var(--text-small);
   line-height: 24px;
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
 }
 
 .photo-carousel .photo-credit {
@@ -587,7 +620,7 @@ next-route-announcer {
   align-items: center;
   height: 24px;
   gap: 0.2rem;
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
 }
 
 .photo-carousel-controls > button {
@@ -635,12 +668,12 @@ next-route-announcer {
   width: var(--dot);
   height: var(--dot);
   border-radius: 50%;
-  background-color: theme("colors.rule");
+  background-color: rgb(var(--rule-rgb));
   transition: background-color 150ms;
 }
 
 .photo-carousel-dots > button:hover {
-  background-color: theme("colors.muted");
+  background-color: rgb(var(--muted-rgb));
 }
 
 .markdown .upcoming-show {
@@ -660,25 +693,47 @@ next-route-announcer {
 }
 
 .markdown .upcoming-details {
-  color: rgb(0 0 0 / 0.7);
+  color: var(--ink-soft);
 }
 
 .markdown .resume-note {
   font-size: 1rem;
   margin-top: 0.6rem;
-  color: rgb(0 0 0 / 0.7);
+  color: var(--ink-soft);
 }
 
 /* Code — Shiki blocks keep their theme; only the wrapper changes */
 .markdown pre.shiki {
   margin: 1.4rem 0;
   padding: 0.6rem 0.8rem;
-  border: 1px solid theme("colors.rule");
-  border-left: 3px solid theme("colors.rule");
+  border: 1px solid rgb(var(--rule-rgb));
+  border-left: 3px solid rgb(var(--rule-rgb));
   border-radius: 0;
   font-size: 1.05rem;
   overflow-x: auto;
   position: relative;
+}
+
+/* In dark mode, Solarized Light becomes Solarized Dark. The two share their
+   accent colors and mirror the greys, so swapping the background and the
+   three greys gives the dark theme. The colors are inline styles from the
+   highlighter (lib/data/markdownUtils.js), hence the !important. */
+@media (prefers-color-scheme: dark) {
+  :root:has(.site-shell) .markdown pre.shiki {
+    background-color: #002b36 !important;
+  }
+  /* Body text: base00 → base0. */
+  :root:has(.site-shell) .shiki [style*="#657B83" i] {
+    color: #839496 !important;
+  }
+  /* Comments: base1 → base01. */
+  :root:has(.site-shell) .shiki [style*="#93A1A1" i] {
+    color: #586e75 !important;
+  }
+  /* Emphasis, like keywords: base01 → base1. */
+  :root:has(.site-shell) .shiki [style*="#586E75" i] {
+    color: #93a1a1 !important;
+  }
 }
 
 /* Inline code — the text color (the mono face sets it apart, and red would
@@ -686,7 +741,7 @@ next-route-announcer {
 .markdown code.inline {
   font-family: theme("fontFamily.mono");
   font-weight: 530;
-  color: theme("colors.ink");
+  color: rgb(var(--ink-rgb));
   font-size: var(--text-code);
   letter-spacing: -0.01rem;
   background: transparent;
@@ -732,7 +787,7 @@ next-route-announcer {
 }
 
 .markdown .list-item-title a {
-  color: theme("colors.ink");
+  color: rgb(var(--ink-rgb));
   text-decoration: none;
 }
 
@@ -745,7 +800,7 @@ next-route-announcer {
 .markdown.content-list-item p {
   font-size: var(--text-summary);
   line-height: 1.55;
-  color: rgb(0 0 0 / 0.68);
+  color: var(--ink-soft);
 }
 
 .markdown.content-list-item p:last-child {
@@ -754,7 +809,7 @@ next-route-announcer {
 
 /* A hairline in the rule color rather than a drop shadow. */
 .markdown.content-list-item .list-thumb {
-  box-shadow: 0 0 0 1px theme("colors.rule");
+  box-shadow: 0 0 0 1px rgb(var(--rule-rgb));
 }
 
 /* Suppress the trailing separator on the final list item so it doesn't
@@ -785,8 +840,8 @@ main > ul > li:last-child > hr:last-child {
   font-size: var(--text-small);
   height: 2.4rem;
   border-radius: 4px;
-  background-color: #fff;
-  color: theme("colors.ink");
+  background-color: rgb(var(--paper-rgb));
+  color: rgb(var(--ink-rgb));
   transition:
     border-color 150ms,
     box-shadow 150ms;
@@ -795,11 +850,11 @@ main > ul > li:last-child > hr:last-child {
 /* A query with warnings keeps the yellow border set in SearchInput. */
 .search-input:not([aria-invalid="true"]),
 .sort-select {
-  border: 1px solid theme("colors.rule");
+  border: 1px solid rgb(var(--rule-rgb));
 }
 
 .search-input::placeholder {
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
 }
 
 /* Our own chevron: the native arrow sat oddly against the padding. */
@@ -845,7 +900,7 @@ main > ul > li:last-child > hr:last-child {
 .search-empty {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: theme("colors.muted");
+  color: rgb(var(--muted-rgb));
   padding: 1.6rem 0;
 }
 

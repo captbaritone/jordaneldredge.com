@@ -88,7 +88,7 @@ export default function SearchDebugPage() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="border border-gray-300 rounded-md p-2"
+          className="border border-gray-300 dark:border-white/20 rounded-md p-2"
         />
       </p>
       <Details query={query} />

@@ -15,6 +15,12 @@ module.exports = {
     "./_pages/*.md",
     "./_posts/*.md",
   ],
+  // dark: follows the system setting, on main-layout pages only, matching the
+  // dark palette in styles/globals.css.
+  darkMode: [
+    "variant",
+    "@media (prefers-color-scheme: dark) { &:is(:root:has(.site-shell) *) }",
+  ],
   theme: {
     extend: {
       fontFamily: {
@@ -37,15 +43,16 @@ module.exports = {
         small: ["var(--text-small)", "var(--leading-small)"],
         "site-name": ["var(--text-site-name)", "1"],
       },
+      // The values, light and dark, live in styles/globals.css as RGB
+      // channels, so these take Tailwind's opacity modifiers.
       colors: {
-        ink: "#212121",
-        muted: "#757575",
-        paper: "#fff",
-        // The brand accent, Spruce. Its RGB channels live in --accent-rgb
-        // (styles/globals.css) so CSS can use it with any alpha.
+        ink: "rgb(var(--ink-rgb) / <alpha-value>)",
+        muted: "rgb(var(--muted-rgb) / <alpha-value>)",
+        paper: "rgb(var(--paper-rgb) / <alpha-value>)",
+        // The brand accent, Spruce.
         accent: "rgb(var(--accent-rgb) / <alpha-value>)",
-        rule: "#e0e0e0",
-        "rule-strong": "#c4c4c4",
+        rule: "rgb(var(--rule-rgb) / <alpha-value>)",
+        "rule-strong": "rgb(var(--rule-strong-rgb) / <alpha-value>)",
       },
     },
   },

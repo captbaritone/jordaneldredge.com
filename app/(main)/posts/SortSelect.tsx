@@ -23,24 +23,8 @@ export default function SortSelect({ currentParam }) {
       // Styled in styles/globals.css alongside the search input.
       className="sort-select"
     >
-      <option
-        value="best"
-        style={{
-          appearance: "none",
-          background: "white",
-        }}
-      >
-        Best match
-      </option>
-      <option
-        value="latest"
-        style={{
-          appearance: "none",
-          background: "white",
-        }}
-      >
-        Latest
-      </option>
+      <option value="best">Best match</option>
+      <option value="latest">Latest</option>
     </select>
   );
 }

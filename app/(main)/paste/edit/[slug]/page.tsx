@@ -20,20 +20,20 @@ export default async function EditPaste(props) {
     <div className="markdown">
       <form className="flex flex-col py-4" action={bound}>
         <h1>Edit Paste</h1>
-        <div className="flex flex-col bg-gray-100 rounded-lg border border-gray-400 pb-8">
+        <div className="flex flex-col bg-gray-100 dark:bg-white/5 rounded-lg border border-gray-400 dark:border-white/25 pb-8">
           <input
             type="text"
             name="filename"
             required
             defaultValue={paste.file_name}
             placeholder="Filename including extension..."
-            className="py-1 px-4 m-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+            className="py-1 px-4 m-2 border rounded-md border-gray-300 dark:border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
           />
           <textarea
             name="content"
             defaultValue={paste.content}
             required
-            className="h-64 p-4 border-t border-b border-gray-300 focus:outline-none"
+            className="h-64 p-4 border-t border-b border-gray-300 dark:border-white/20 focus:outline-none"
           />
         </div>
         <input

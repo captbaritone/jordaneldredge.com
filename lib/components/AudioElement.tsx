@@ -12,7 +12,9 @@ export default function AudioPlayer({ src }) {
   const currentTrack = useCurrentTrack();
   const playing = usePlaying();
   const isPlaying = currentTrack?.endsWith(src) && playing;
-  const bgColor = isPlaying ? "bg-gray-200" : "bg-gray-100";
+  const bgColor = isPlaying
+    ? "bg-gray-200 dark:bg-white/10"
+    : "bg-gray-100 dark:bg-white/5";
   return (
     <div
       className={`${bgColor} rounded-xl px-2 py-3 flex items-center my-4 -mx-4 text-sm`}

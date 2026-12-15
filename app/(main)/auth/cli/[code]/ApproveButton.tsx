@@ -14,9 +14,7 @@ export function ApproveButton({ code }: { code: string }) {
     try {
       const result = await approve(code);
       setStatus("done");
-      setMessage(
-        `Authorized! You can close this page and return to the CLI.`,
-      );
+      setMessage(`Authorized! You can close this page and return to the CLI.`);
     } catch (e: any) {
       setStatus("error");
       setMessage(e.message || "Something went wrong");
@@ -36,7 +34,9 @@ export function ApproveButton({ code }: { code: string }) {
       >
         {status === "loading" ? "Authorizing..." : "Authorize CLI"}
       </button>
-      {status === "error" && <p className="text-red-600 mt-2">{message}</p>}
+      {status === "error" && (
+        <p className="text-red-600 dark:text-red-400 mt-2">{message}</p>
+      )}
     </div>
   );
 }

@@ -32,7 +32,7 @@ export default async function ManageUsers() {
 
       <table className="w-full border-collapse my-4 text-sm">
         <thead>
-          <tr className="bg-gray-100">
+          <tr className="bg-gray-100 dark:bg-white/5">
             <th className="p-2 text-left">Username</th>
             <th className="p-2 text-left">Display Name</th>
             <th className="p-2 text-left">Role</th>
@@ -45,7 +45,7 @@ export default async function ManageUsers() {
           {users.map((user) => (
             <tr
               key={user.id}
-              className="border-t border-gray-300 hover:bg-gray-50"
+              className="border-t border-gray-300 dark:border-white/20 hover:bg-gray-50"
             >
               <td className="p-2 font-medium">{user.username}</td>
               <td className="p-2">{user.display_name || "-"}</td>
@@ -56,10 +56,10 @@ export default async function ManageUsers() {
                   roles={roles}
                 />
               </td>
-              <td className="p-2 text-gray-600">
+              <td className="p-2 text-gray-600 dark:text-muted">
                 {new Date(user.created_at).toLocaleDateString()}
               </td>
-              <td className="p-2 text-gray-600">
+              <td className="p-2 text-gray-600 dark:text-muted">
                 {user.last_login
                   ? new Date(user.last_login).toLocaleDateString()
                   : "Never"}

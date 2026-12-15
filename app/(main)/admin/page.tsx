@@ -10,16 +10,22 @@ export const metadata: Metadata = {
 export default async function AdminDashboard() {
   // Get user count
   const userCount = User.count();
-  
+
   // Get content count using prepare with type parameters
   const contentResult = prepare<[], { count: number }>(sql`
-    SELECT COUNT(*) as count FROM content
+    SELECT
+      COUNT(*) AS COUNT
+    FROM
+      content
   `).get();
   const contentCount = contentResult?.count || 0;
 
   // Get paste count using prepare with type parameters
   const pasteResult = prepare<[], { count: number }>(sql`
-    SELECT COUNT(*) as count FROM pastes
+    SELECT
+      COUNT(*) AS COUNT
+    FROM
+      pastes
   `).get();
   const pasteCount = pasteResult?.count || 0;
 
@@ -64,18 +70,20 @@ function Card({
   link: string;
 }) {
   return (
-    <div className="bg-white p-3 rounded-lg shadow">
+    <div className="bg-white dark:bg-paper p-3 rounded-lg shadow">
       <div className="flex justify-between items-baseline mb-1">
         <h4 className="font-medium">{title}</h4>
         <span className="text-lg font-bold">
-          {typeof count === 'number' ? count.toLocaleString() : "0"}
+          {typeof count === "number" ? count.toLocaleString() : "0"}
         </span>
       </div>
       <div className="flex justify-between items-center">
-        <span className="text-xs text-gray-500">Total {label}</span>
+        <span className="text-xs text-gray-500 dark:text-muted">
+          Total {label}
+        </span>
         <Link
           href={link}
-          className="text-xs text-blue-600 hover:text-blue-800 inline-flex items-center group"
+          className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 inline-flex items-center group"
         >
           Manage
           <span className="ml-1 group-hover:ml-1.5 transition-all">→</span>

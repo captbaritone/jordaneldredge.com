@@ -41,13 +41,13 @@ export default function LoginButton() {
           Accounts can currently only be created with passkeys. Registering an
           account may (or may not) allow access to additional features.
         </p>
-        <div className="flex flex-col bg-gray-100 rounded-lg border border-gray-400">
+        <div className="flex flex-col bg-gray-100 dark:bg-white/5 rounded-lg border border-gray-400 dark:border-white/25">
           <input
             id="email"
             type="email"
             required
             placeholder="Enter your email address"
-            className="py-1 px-4 m-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+            className="py-1 px-4 m-2 border rounded-md border-gray-300 dark:border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
           />
         </div>
         <input

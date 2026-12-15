@@ -70,7 +70,9 @@ export default function UserRoleForm({
       </select>
 
       {isPending && (
-        <span className="ml-2 text-xs text-gray-600">Updating...</span>
+        <span className="ml-2 text-xs text-gray-600 dark:text-muted">
+          Updating...
+        </span>
       )}
     </form>
   );

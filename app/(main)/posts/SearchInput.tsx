@@ -11,7 +11,7 @@ type Props = {
 };
 
 const validationWarningClassName =
-  "border border-yellow-500 bg-yellow-50 text-yellow-900 placeholder-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded";
+  "border border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-900 dark:text-yellow-100 placeholder-yellow-700 dark:placeholder-yellow-300/60 focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded";
 
 export default function SearchInput({
   query,
@@ -82,10 +82,10 @@ export default function SearchInput({
             pointerEvents: isPending ? "auto" : "none",
           }}
         >
-          <div className="animate-spin rounded-full border-2 border-gray-300 border-t-gray-600 w-4 h-4" />
+          <div className="animate-spin rounded-full border-2 border-rule border-t-muted w-4 h-4" />
         </div>
         {warnings.length > 0 && (
-          <div className="absolute bottom-full mb-2 left-0 bg-yellow-100 border border-yellow-500 text-yellow-900 text-sm px-2 py-1 rounded shadow-md whitespace-nowrap z-10">
+          <div className="absolute bottom-full mb-2 left-0 bg-yellow-100 dark:bg-yellow-900/40 border border-yellow-500 text-yellow-900 dark:text-yellow-100 text-sm px-2 py-1 rounded shadow-md whitespace-nowrap z-10">
             {warnings.map((warning, index) => (
               <div key={index} className="mb-1">
                 {warning}

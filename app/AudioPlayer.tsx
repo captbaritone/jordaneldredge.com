@@ -32,15 +32,7 @@ export default function AudioPlayer() {
   }
   return (
     <ViewTransition enter="slide-up" exit="slide-down" default="none">
-      <div
-        style={{
-          position: "fixed",
-          width: "100%",
-          bottom: 0,
-          borderTop: "1px solid lightgrey",
-          background: "white",
-        }}
-      >
+      <div className="fixed bottom-0 w-full border-t border-rule bg-paper">
         <div className="max-w-2xl mx-auto p-3 text-sm">
           <div className="flex align items-center">
             <div className="flex flex-row align items-center w-full">
@@ -98,21 +90,10 @@ function Progress() {
   return (
     <div className="px-2 w-full">
       <div className="py-2" onClick={handleClick}>
-        <div
-          style={{
-            width: "100%",
-            height: 3,
-            borderTop: 10,
-            borderBottom: 10,
-            backgroundColor: "lightgrey",
-          }}
-        >
+        <div className="h-[3px] w-full bg-rule">
           <div
-            style={{
-              width: `${percentComplete * 100}%`,
-              height: "100%",
-              backgroundColor: "black",
-            }}
+            className="h-full bg-ink"
+            style={{ width: `${percentComplete * 100}%` }}
           />
         </div>
       </div>

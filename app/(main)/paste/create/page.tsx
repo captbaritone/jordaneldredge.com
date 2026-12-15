@@ -11,18 +11,18 @@ export default async function CreatePaste() {
     <div className="markdown">
       <form className="flex flex-col py-4" action={create}>
         <h1>Create Paste</h1>
-        <div className="flex flex-col bg-gray-100 rounded-lg border border-gray-400 pb-8">
+        <div className="flex flex-col bg-gray-100 dark:bg-white/5 rounded-lg border border-gray-400 dark:border-white/25 pb-8">
           <input
             type="text"
             name="filename"
             required
             placeholder="Filename including extension..."
-            className="py-1 px-4 m-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+            className="py-1 px-4 m-2 border rounded-md border-gray-300 dark:border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
           />
           <textarea
             name="content"
             required
-            className="h-64 p-4 border-t border-b border-gray-300 focus:outline-none"
+            className="h-64 p-4 border-t border-b border-gray-300 dark:border-white/20 focus:outline-none"
           />
         </div>
         <input
