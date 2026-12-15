@@ -18,8 +18,8 @@ export default function NavLink({ href, children }) {
       aria-current={active ? "page" : undefined}
       className={
         active
-          ? "text-ink underline decoration-rule underline-offset-2"
-          : "transition-colors hover:text-ink"
+          ? "text-accent underline decoration-accent/40 underline-offset-2"
+          : "transition-colors hover:text-accent"
       }
     >
       {children}

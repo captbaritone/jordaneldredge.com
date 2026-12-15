@@ -17,7 +17,7 @@ export default function TagList({ tagSet }: Props) {
             {i > 0 && ", "}
             <Link
               href={{ pathname: tag.url().path() }}
-              className="transition-colors hover:text-ink"
+              className="transition-colors hover:text-accent"
             >
               {tag.name()}
             </Link>

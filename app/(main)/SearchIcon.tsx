@@ -15,7 +15,7 @@ export default function SearchIcon() {
     },
   });
   return (
-    <Link href={SEARCH_URL} className="transition-colors hover:text-ink">
+    <Link href={SEARCH_URL} className="transition-colors hover:text-accent">
       {/* The solid glyph is heavier than the type beside it. */}
       <FaSearch title="Search" size="0.8em" />
     </Link>

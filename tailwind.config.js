@@ -41,9 +41,9 @@ module.exports = {
         ink: "#212121",
         muted: "#757575",
         paper: "#fff",
-        link: "#036",
-        code: "#600",
-        selection: "#d8e8ff",
+        // The brand accent, Spruce. Its RGB channels live in --accent-rgb
+        // (styles/globals.css) so CSS can use it with any alpha.
+        accent: "rgb(var(--accent-rgb) / <alpha-value>)",
         rule: "#e0e0e0",
         "rule-strong": "#c4c4c4",
       },

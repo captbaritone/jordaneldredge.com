@@ -16,10 +16,15 @@
  *     leading than warnock-pro.
  *   - No Gill Sans, which only ships on Macs. Nav, dates, tags and footer are
  *     a small grey serif; tables use Inter.
- *   - The site's own navy links rather than LessWrong's green.
+ *   - One brand accent, Spruce, for links, the current page, focus and a
+ *     thin bar atop each page, rather than LessWrong's green.
  */
 
 :root {
+  /* The single brand accent, Spruce (#2f6f68), as RGB channels so it can
+     take an alpha: rgb(var(--accent-rgb) / 0.35). 5.8:1 on white. */
+  --accent-rgb: 47 111 104;
+
   /* Type scale. Tailwind's text-body, text-small and text-site-name read
      these too (tailwind.config.js). */
   --text-body: 18.2px;
@@ -69,8 +74,13 @@ next-route-announcer {
 }
 
 ::selection {
-  background: theme("colors.selection");
-  color: #08111c;
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: theme("colors.ink");
+}
+
+/* A thin accent bar across the top of every page in the main layout. */
+body:has(.site-shell) {
+  border-top: 3px solid rgb(var(--accent-rgb));
 }
 
 /* Site shell — centered readable column: 682px of text plus side padding.
@@ -102,7 +112,7 @@ next-route-announcer {
 
 .site-footer a:hover,
 .site-footer button:hover {
-  color: theme("colors.ink");
+  color: rgb(var(--accent-rgb));
 }
 
 /* http://www.h3xed.com/web-development/how-to-make-a-responsive-100-width-youtube-iframe-embed */
@@ -249,12 +259,12 @@ next-route-announcer {
   opacity: 0.5;
 }
 
-/* Links — color alone is too close to the ink to mark a link, so they get a
-   light underline that takes the link color on hover. */
+/* Links — the accent, with an underline in a lighter tint of it that turns
+   solid on hover. */
 .markdown a {
-  color: theme("colors.link");
+  color: rgb(var(--accent-rgb));
   text-decoration: underline;
-  text-decoration-color: theme("colors.rule");
+  text-decoration-color: rgb(var(--accent-rgb) / 0.35);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   transition: text-decoration-color 200ms;
@@ -276,7 +286,7 @@ next-route-announcer {
 }
 
 .markdown.related-content li::marker {
-  color: theme("colors.muted");
+  color: rgb(var(--accent-rgb));
 }
 
 .markdown.related-content a {
@@ -473,11 +483,12 @@ next-route-announcer {
   position: relative;
 }
 
-/* Inline code — brick red, sized to match the serif's x-height */
+/* Inline code — the text color (the mono face sets it apart, and red would
+   compete with the accent), sized to match the serif's x-height */
 .markdown code.inline {
   font-family: theme("fontFamily.mono");
   font-weight: 530;
-  color: theme("colors.code");
+  color: theme("colors.ink");
   font-size: var(--text-code);
   letter-spacing: -0.01rem;
   background: transparent;
@@ -605,12 +616,12 @@ main > ul > li:last-child > hr:last-child {
   cursor: pointer;
 }
 
-/* A quiet focus state in place of the browser's bright blue ring. */
+/* Focus in the accent, in place of the browser's bright blue ring. */
 .search-input:not([aria-invalid="true"]):focus,
 .sort-select:focus {
   outline: none;
-  border-color: theme("colors.muted");
-  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.06);
+  border-color: rgb(var(--accent-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.15);
 }
 
 /* The result Enter will open: its title takes the hover underline, and on
@@ -619,7 +630,7 @@ main > ul > li:last-child > hr:last-child {
    browsers without that syntax fall back to the first declaration. */
 .keyboard-selected .list-item-title a {
   text-decoration: underline;
-  text-decoration-color: theme("colors.muted");
+  text-decoration-color: rgb(var(--accent-rgb));
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
@@ -629,6 +640,7 @@ main > ul > li:last-child > hr:last-child {
     content: "  ·  ↵ to open";
     content: "  ·  ↵ to open" / "";
     white-space: pre;
+    color: rgb(var(--accent-rgb));
   }
 }
 
