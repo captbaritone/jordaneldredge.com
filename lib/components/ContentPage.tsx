@@ -56,13 +56,17 @@ export default async function ContentPage({
   return (
     <div>
       <article>
-        <div className="markdown">
+        <div
+          className={
+            item.pageType() === "note" ? "markdown is-note" : "markdown"
+          }
+        >
           <ContentTileViewTransition id={item.id()}>
             <h1>{item.title()}</h1>
           </ContentTileViewTransition>
-          <div className="flex flex-row items-center text-side text-ink/60 -mt-4 mb-4">
+          <div className="post-meta flex flex-row items-center">
             <ContentDateViewTransition id={item.id()}>
-              <span className="italic">
+              <span>
                 <DateString date={item.dateObj()} />
               </span>
             </ContentDateViewTransition>

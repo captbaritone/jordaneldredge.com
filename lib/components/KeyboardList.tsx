@@ -19,6 +19,17 @@ export default function KeyboardList({ children: items, onSelect }: Props) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Leave keys alone when another control should handle them: Enter on a
+      // focused link or menu means that control, not the selected result.
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.isComposing ||
+        handlesOwnKeys(e.target)
+      ) {
+        return;
+      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setSelectedIndex((prev) => Math.min(prev + 1, items.length - 1));
@@ -52,7 +63,8 @@ export default function KeyboardList({ children: items, onSelect }: Props) {
     }
   }, [selectedIndex]);
 
-  const selectedStyle = "bg-gray-100 -mx-2 px-2 rounded-md";
+  // Marks the row Enter will open. Styled in styles/globals.css.
+  const selectedStyle = "keyboard-selected";
 
   return (
     <ul ref={listRef}>
@@ -66,5 +78,14 @@ export default function KeyboardList({ children: items, onSelect }: Props) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Elements with their own Enter or arrow-key behavior. The search box is an
+// <input>, deliberately not listed, so the keys still drive the list from it.
+function handlesOwnKeys(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest("a, button, select, textarea, [contenteditable]") != null
   );
 }

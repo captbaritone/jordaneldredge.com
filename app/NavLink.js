@@ -15,7 +15,12 @@ export default function NavLink({ href, children }) {
   return (
     <Link
       href={href}
-      className={active ? "underline decoration-rule underline-offset-2" : ""}
+      aria-current={active ? "page" : undefined}
+      className={
+        active
+          ? "text-ink underline decoration-rule underline-offset-2"
+          : "transition-colors hover:text-ink"
+      }
     >
       {children}
     </Link>

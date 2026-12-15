@@ -2,6 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Typography and spacing are modelled on LessWrong's post pages
+ * (https://www.lesswrong.com): a serif text column about 682px wide, 18.2px
+ * text, large light titles, and quiet grey metadata. Thanks to the LessWrong
+ * team for a lovely reading experience.
+ *
+ * Where this differs from LessWrong, and why:
+ *   - Source Serif 4 for text and titles alike (LessWrong uses warnock-pro and
+ *     ET Book, from Adobe Fonts). Its optical size axis supplies the display
+ *     cut at title sizes.
+ *   - 28.5px lines rather than 26px: Source Serif's taller x-height needs more
+ *     leading than warnock-pro.
+ *   - No Gill Sans, which only ships on Macs. Nav, dates, tags and footer are
+ *     a small grey serif; tables use Inter.
+ *   - The site's own navy links rather than LessWrong's green.
+ */
+
+:root {
+  /* Type scale. Tailwind's text-body, text-small and text-site-name read
+     these too (tailwind.config.js). */
+  --text-body: 18.2px;
+  --leading-body: 28.5px;
+  --text-small: 16px; /* dates, tags, footer, tables, form fields */
+  --leading-small: 26px;
+  --text-summary: 17px; /* summaries in lists */
+  --text-code: 17px; /* inline code, sized to the serif's x-height */
+  --text-site-name: 24px;
+  --text-title: 48.75px;
+  --text-title-note: 34px;
+  --text-list-title: 28px;
+  --text-h2: 32px;
+  --text-h3: 23px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --text-title: 36px;
+    --text-title-note: 28px;
+    --text-list-title: 23px;
+  }
+}
+
 html {
   font-size: 15px;
 }
@@ -16,6 +58,14 @@ body {
   font-family: theme("fontFamily.sans");
   color: theme("colors.ink");
   background-color: theme("colors.paper");
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Next.js's screen-reader route announcer sits outside .site-shell and would
+   inherit Inter, downloading it on every page just for hidden text. */
+next-route-announcer {
+  font-family: theme("fontFamily.serif");
 }
 
 ::selection {
@@ -23,21 +73,36 @@ body {
   color: #08111c;
 }
 
-/* Site shell — centered readable column. */
+/* Site shell — centered readable column: 682px of text plus side padding.
+   Everything inside it is set in the serif. */
 .site-shell {
   width: 100%;
-  max-width: 720px;
+  max-width: calc(682px + 3rem);
   margin: 4rem auto;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
+  font-family: theme("fontFamily.serif");
 }
 
 @media (max-width: 860px) {
   .site-shell {
+    max-width: calc(682px + 2.4rem);
     margin: 2.2rem auto;
     padding-left: 1.2rem;
     padding-right: 1.2rem;
   }
+}
+
+.site-footer a,
+.site-footer button {
+  font: inherit;
+  color: inherit;
+  transition: color 150ms;
+}
+
+.site-footer a:hover,
+.site-footer button:hover {
+  color: theme("colors.ink");
 }
 
 /* http://www.h3xed.com/web-development/how-to-make-a-responsive-100-width-youtube-iframe-embed */
@@ -83,54 +148,91 @@ body {
 
 /* purgecss start ignore */
 .markdown {
-  font-family: theme("fontFamily.sans");
+  font-family: theme("fontFamily.serif");
+}
+
+.markdown p,
+.markdown dd,
+.markdown ul li,
+.markdown ol li {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .markdown p,
 .markdown dd {
-  font-size: 1.25rem;
-  line-height: 1.65;
   margin-top: 0;
-  margin-bottom: 1.2rem;
+  margin-bottom: var(--text-body);
 }
 
 .markdown ul li,
 .markdown ol li {
-  font-size: 1.25rem;
-  line-height: 1.65;
   margin-top: 0;
-  margin-bottom: 0.2rem;
+  margin-bottom: 6px;
 }
 
+/* Titles and headings: regular weight in the serif; the browser picks the
+   display optical size at these sizes. */
 .markdown h1 {
-  padding-top: 1.6rem;
-  font-family: theme("fontFamily.sans");
-  font-weight: 700;
-  font-size: 2.4rem;
-  line-height: 1.15;
+  padding-top: 2.5rem;
+  font-weight: 400;
+  font-size: var(--text-title);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   margin-top: 0;
-  margin-bottom: 2.2rem;
+  margin-bottom: 1.6rem;
+}
+
+@media (max-width: 600px) {
+  .markdown h1 {
+    padding-top: 1rem;
+  }
+}
+
+/* Notes are usually a few lines long, so a smaller title and less air. */
+.markdown.is-note h1 {
+  padding-top: 1.6rem;
+  font-size: var(--text-title-note);
+  line-height: 1.15;
+  margin-bottom: 1.4rem;
 }
 
 .markdown h2 {
-  font-family: theme("fontFamily.sans");
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: var(--text-h2);
+  font-weight: 400;
   line-height: 1.2;
-  margin-top: 2.4rem;
-  margin-bottom: 0.64rem;
+  letter-spacing: -0.01em;
+  margin-top: 2.8rem;
+  margin-bottom: 0.9rem;
 }
 
 .markdown h3,
 .markdown h4,
 .markdown h5,
 .markdown h6 {
-  font-family: theme("fontFamily.sans");
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-top: 2rem;
-  margin-bottom: 0.5rem;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2.2rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Date line under a post title. Pulled up toward the title, then about one
+   line of body text before the post starts. */
+.markdown .post-meta {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: theme("colors.muted");
+  margin-top: -0.8rem;
+  margin-bottom: 1.9rem;
+}
+
+.markdown.is-note .post-meta {
+  margin-bottom: 1.5rem;
+}
+
+.markdown .post-meta a {
+  color: theme("colors.muted");
 }
 
 .markdown .anchor-link {
@@ -162,9 +264,19 @@ body {
   text-decoration-color: currentColor;
 }
 
-/* Related content under a post reads as navigation, not prose. */
+/* Related posts under a post: a bulleted list of linked titles, so they read
+   as articles. The bullets are grey so they don't compete with the titles. */
+.markdown.related-content ul {
+  margin-left: 1.2em;
+}
+
 .markdown.related-content li {
-  font-size: 1.15rem;
+  line-height: 1.4;
+  margin-bottom: 0.4rem;
+}
+
+.markdown.related-content li::marker {
+  color: theme("colors.muted");
 }
 
 .markdown.related-content a {
@@ -178,8 +290,8 @@ body {
 /* Lists */
 .markdown ul,
 .markdown ol {
-  margin-bottom: 1.2rem;
-  margin-left: 2rem;
+  margin-bottom: var(--text-body);
+  margin-left: 1.6em;
 }
 
 .markdown li > p,
@@ -199,9 +311,9 @@ body {
 /* Blockquotes */
 .markdown blockquote {
   border-left: 3px solid theme("colors.rule");
-  padding-left: 1rem;
-  margin-bottom: 1.2rem;
-  color: rgb(17 17 17 / 0.75);
+  padding-left: 1.2rem;
+  margin-bottom: var(--text-body);
+  color: rgb(0 0 0 / 0.7);
 }
 
 .markdown blockquote > p {
@@ -212,9 +324,11 @@ body {
   display: none;
 }
 
-/* Tables — a little smaller than body text, tight horizontal rules, top/bottom only */
+/* Tables — Inter, since dense columns scan more easily in a sans; tight
+   horizontal rules, top/bottom only */
 .markdown table {
-  font-size: 1.05rem;
+  font-family: theme("fontFamily.sans");
+  font-size: var(--text-small);
   border: 0;
   border-collapse: collapse;
   border-block: 2px solid theme("colors.ink");
@@ -233,11 +347,13 @@ body {
 }
 
 /* The singer resume is a long list, so it fills the column and rules each
-   row to keep the eye on the line. */
+   row to keep the eye on the line. Light rules, with a slightly stronger one
+   under the header. */
 .markdown table.resume {
   width: 100%;
   font-size: 1.1rem;
   margin: 0;
+  border-block: 1px solid theme("colors.rule");
 }
 
 .markdown table.resume th {
@@ -256,7 +372,7 @@ body {
 }
 
 .markdown table.resume tbody tr:first-child td {
-  border-top: 1px solid theme("colors.ink");
+  border-top: 1px solid theme("colors.rule-strong");
 }
 
 .markdown table.resume th.role {
@@ -275,7 +391,8 @@ body {
 }
 
 /* Four columns don't fit on a phone, so each row becomes a card: role and
-   year on top, then the title and company. */
+   year on top, then the title and company. The table's top edge stays as the
+   rule under the heading. */
 @media (max-width: 600px) {
   .markdown table.resume thead {
     display: none;
@@ -314,7 +431,7 @@ body {
   }
 
   .markdown table.resume .company {
-    color: rgb(17 17 17 / 0.75);
+    color: rgb(0 0 0 / 0.7);
   }
 }
 
@@ -335,13 +452,13 @@ body {
 }
 
 .markdown .upcoming-details {
-  color: rgb(17 17 17 / 0.75);
+  color: rgb(0 0 0 / 0.7);
 }
 
 .markdown .resume-note {
   font-size: 1rem;
   margin-top: 0.6rem;
-  color: rgb(17 17 17 / 0.75);
+  color: rgb(0 0 0 / 0.7);
 }
 
 /* Code — Shiki blocks keep their theme; only the wrapper changes */
@@ -356,12 +473,12 @@ body {
   position: relative;
 }
 
-/* Inline code — brick red, slightly larger to match x-height */
+/* Inline code — brick red, sized to match the serif's x-height */
 .markdown code.inline {
   font-family: theme("fontFamily.mono");
   font-weight: 530;
   color: theme("colors.code");
-  font-size: 1.33rem;
+  font-size: var(--text-code);
   letter-spacing: -0.01rem;
   background: transparent;
   border: 0;
@@ -379,15 +496,30 @@ body {
   margin-bottom: 1rem;
 }
 
-/* Headings inside content list items — larger weight.
-   Scoped under .markdown so it outranks the generic .markdown h2 rule. */
+/* ---------- Lists of posts ---------- */
+
+/* Each item gets room to breathe, with a small step between title, date and
+   summary. */
+.markdown.content-list-item {
+  padding-top: 1.9rem;
+  padding-bottom: 1.9rem;
+  column-gap: 1.6rem;
+}
+
+/* Scoped under .markdown so it outranks the generic .markdown h2 rule. */
 .markdown .list-item-title {
-  font-family: theme("fontFamily.sans");
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: var(--text-list-title);
+  font-weight: 400;
   line-height: 1.15;
+  letter-spacing: -0.01em;
   margin-top: 0;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.3rem;
+}
+
+@media (max-width: 600px) {
+  .markdown .list-item-title {
+    line-height: 1.2;
+  }
 }
 
 .markdown .list-item-title a {
@@ -397,6 +529,23 @@ body {
 
 .markdown .list-item-title a:hover {
   text-decoration: underline;
+}
+
+/* Summaries sit a step below the titles, so the eye can run down the titles
+   and treat summaries as detail. */
+.markdown.content-list-item p {
+  font-size: var(--text-summary);
+  line-height: 1.55;
+  color: rgb(0 0 0 / 0.68);
+}
+
+.markdown.content-list-item p:last-child {
+  margin-bottom: 0;
+}
+
+/* A hairline in the rule color rather than a drop shadow. */
+.markdown.content-list-item .list-thumb {
+  box-shadow: 0 0 0 1px theme("colors.rule");
 }
 
 /* Suppress the trailing separator on the final list item so it doesn't
@@ -410,6 +559,97 @@ main > ul > li:last-child > hr:last-child {
 /* Wrap long inline highlights, but not code blocks */
 .markdown :not(pre) > code.language-text {
   white-space: pre-line;
+}
+
+/* ---------- Search ---------- */
+
+.markdown .search-controls > p {
+  margin-bottom: 0.9rem;
+}
+
+/* The search box and sort menu share one look. Both use 16px text: iOS
+   Safari zooms the page when focusing a field set smaller than that
+   (https://stackoverflow.com/a/6394497). */
+.search-input,
+.sort-select {
+  font-family: theme("fontFamily.serif");
+  font-size: var(--text-small);
+  height: 2.4rem;
+  border-radius: 4px;
+  background-color: #fff;
+  color: theme("colors.ink");
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+/* A query with warnings keeps the yellow border set in SearchInput. */
+.search-input:not([aria-invalid="true"]),
+.sort-select {
+  border: 1px solid theme("colors.rule");
+}
+
+.search-input::placeholder {
+  color: theme("colors.muted");
+}
+
+/* Our own chevron: the native arrow sat oddly against the padding. */
+.sort-select {
+  display: block;
+  appearance: none;
+  padding: 0 2rem 0 0.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23757575' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 10px 6px;
+  cursor: pointer;
+}
+
+/* A quiet focus state in place of the browser's bright blue ring. */
+.search-input:not([aria-invalid="true"]):focus,
+.sort-select:focus {
+  outline: none;
+  border-color: theme("colors.muted");
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.06);
+}
+
+/* The result Enter will open: its title takes the hover underline, and on
+   devices with a keyboard and pointer, a hint after the date says what Enter
+   does. The hint is decoration, so it has empty alt text for screen readers;
+   browsers without that syntax fall back to the first declaration. */
+.keyboard-selected .list-item-title a {
+  text-decoration: underline;
+  text-decoration-color: theme("colors.muted");
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keyboard-selected .list-item-date::after {
+    content: "  ·  ↵ to open";
+    content: "  ·  ↵ to open" / "";
+    white-space: pre;
+  }
+}
+
+.search-empty {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: theme("colors.muted");
+  padding: 1.6rem 0;
+}
+
+/* ---------- End of a post: comments, tags ---------- */
+
+.comments-heading {
+  font-size: var(--text-h3);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* After comments, the comments block already supplies the space. */
+.post-comments + .post-tags {
+  margin-top: 0.4rem;
 }
 
 /* purgecss end ignore */

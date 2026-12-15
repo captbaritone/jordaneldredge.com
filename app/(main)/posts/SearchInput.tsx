@@ -60,14 +60,15 @@ export default function SearchInput({
   }
   return (
     <>
-      <div className="relative inline-block">
+      <div className="relative">
         <input
           ref={ref}
           onKeyDown={(e) => {
             console.log("Key down in SearchInput", e.key);
           }}
           onChange={(e) => updateQuery(e.target.value)}
-          className={`inline border border-gray-300 pl-2 pr-8 mr-2 rounded-lg h-8 text-base ${className ?? ""}`}
+          className={`search-input pl-2 pr-8 ${className ?? ""}`}
+          aria-invalid={warnings.length > 0 || undefined}
           defaultValue={query}
           autoFocus={autoFocus}
           name="q"

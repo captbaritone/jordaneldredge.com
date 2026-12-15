@@ -20,18 +20,8 @@ export default function SortSelect({ currentParam }) {
     <select
       value={currentParam}
       onChange={handleChange}
-      style={{
-        background: "white",
-        display: "inline",
-        border: "1px solid lightgrey",
-        height: "2rem",
-        paddingLeft: "0.5rem",
-        paddingRight: "0.5rem",
-        marginLeft: "0.5rem",
-        borderRadius: "0.5rem",
-        // https://stackoverflow.com/a/6394497
-        fontSize: "16px",
-      }}
+      // Styled in styles/globals.css alongside the search input.
+      className="sort-select"
     >
       <option
         value="best"
@@ -40,7 +30,7 @@ export default function SortSelect({ currentParam }) {
           background: "white",
         }}
       >
-        Best of
+        Best match
       </option>
       <option
         value="latest"

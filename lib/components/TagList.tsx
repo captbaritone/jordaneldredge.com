@@ -9,15 +9,15 @@ type Props = {
 export default function TagList({ tagSet }: Props) {
   const tags = tagSet.tags();
   return (
-    <div className="border-t border-ink">
-      <div className="text-side text-ink/60 py-4">
-        <span>Tags:</span>
-        {tags.map((tag) => (
+    <div className="post-tags mt-12 border-t border-rule">
+      <div className="pt-5 pb-2 text-small text-muted">
+        <span>Tags:</span>{" "}
+        {tags.map((tag, i) => (
           <React.Fragment key={tag.url().path()}>
-            {" "}
+            {i > 0 && ", "}
             <Link
               href={{ pathname: tag.url().path() }}
-              className="text-link"
+              className="transition-colors hover:text-ink"
             >
               {tag.name()}
             </Link>

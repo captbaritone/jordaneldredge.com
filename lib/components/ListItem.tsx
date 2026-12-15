@@ -55,7 +55,7 @@ export function ListItem({
 }: Props) {
   return (
     <>
-      <div className="py-4 flex justify-between gap-4 markdown">
+      <div className="content-list-item flex justify-between markdown">
         <div className="min-w-0 flex-1">
           <ContentTileViewTransition id={id}>
             <h2 className="list-item-title break-words">
@@ -66,7 +66,7 @@ export function ListItem({
           </ContentTileViewTransition>
           {date && (
             <ContentDateViewTransition id={id}>
-              <span className="text-side text-ink/60">
+              <span className="list-item-date block mb-2 text-small text-muted">
                 <DateString date={date} />
                 {isDraft && <DraftBadge />}
               </span>
@@ -84,12 +84,9 @@ export function ListItem({
                 <Image
                   alt=""
                   fill
-                  style={{
-                    boxShadow: "2px 2px 5px rgba(0, 0, 0, 0.4)",
-                  }}
                   sizes={THUMBNAIL_SIZES}
                   src={summaryImage}
-                  className="object-cover shadow-sm"
+                  className="list-thumb object-cover"
                 />
               </ImageViewTransition>
             </span>

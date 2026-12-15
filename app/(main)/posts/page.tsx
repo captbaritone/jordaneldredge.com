@@ -64,12 +64,14 @@ export function PostsStructured({
     <>
       <div className="markdown">
         <h1>{title}</h1>
-        <div className="flex flex-wrap justify-end pb-2 py-2 border-b border-rule">
-          <p className="w-full sm:w-auto grow">{description}</p>
-          <div className="flex gap-2 items-stretch w-full sm:w-auto pb-2 sm:pb-0">
+        {/* Description on its own line, then the search box and sort menu
+            below it, so text and fields never share a line. */}
+        <div className="search-controls pb-5 border-b border-rule">
+          <p>{description}</p>
+          <div className="flex gap-2">
             {hideSearch || (
-              <div className="w-auto flex-grow">
-                <label>
+              <div className="flex-grow">
+                <label className="block">
                   <SearchInput
                     query={q ?? ""}
                     className="w-full"
@@ -80,8 +82,8 @@ export function PostsStructured({
               </div>
             )}
             {hideSort || (
-              <div className="w-auto">
-                <label>
+              <div>
+                <label className="block">
                   <SortSelect currentParam={sort} />
                 </label>
               </div>
@@ -91,7 +93,9 @@ export function PostsStructured({
         {/* <hr /> */}
       </div>
       {result.value.length === 0 ? (
-        <ResultAlternative>No results found</ResultAlternative>
+        <ResultAlternative>
+          {q ? <>No results for “{q}”.</> : "No results found."}
+        </ResultAlternative>
       ) : hideSearch ? (
         result.value.map((post) => {
           return <ListItem key={post.slug()} item={post} />;
@@ -113,5 +117,5 @@ export function PostsStructured({
 }
 
 function ResultAlternative({ children }) {
-  return <h2 className="text-center py-4 text-gray-400">{children}</h2>;
+  return <p className="search-empty">{children}</p>;
 }

@@ -20,11 +20,11 @@ export default async function Layout({ children }) {
   return (
     <div className="site-shell">
       <header className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between gap-3 sm:gap-1 pb-2">
-        <h1 className="font-sans text-title font-bold">
+        <h1 className="text-site-name font-semibold tracking-[-0.01em]">
           <Link href="/">Jordan Eldredge</Link>
         </h1>
         <nav>
-          <ul className="flex flex-wrap justify-center sm:justify-end items-center gap-x-4 gap-y-1 font-sans text-nav font-medium">
+          <ul className="flex flex-wrap justify-center sm:justify-end items-center gap-x-4 gap-y-1 text-body leading-none text-muted">
             <li>
               <NavLink href="/">About</NavLink>
             </li>
@@ -55,7 +55,7 @@ export default async function Layout({ children }) {
         </nav>
       </header>
       <main>{children}</main>
-      <footer className="mt-12 pt-2 border-t border-rule text-footer text-center">
+      <footer className="site-footer mt-12 pt-2 border-t border-rule text-small text-muted text-center">
         <Link rel="me" href="https://bsky.app/profile/capt.dev">
           Bluesky
         </Link>

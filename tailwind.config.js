@@ -18,22 +18,34 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        // Pages inside the main layout are set in the serif; Inter is kept
+        // for tables and the standalone pages.
+        serif: [
+          "var(--font-serif)",
+          "Palatino",
+          "Palatino Linotype",
+          "Book Antiqua",
+          "Georgia",
+          "serif",
+        ],
         sans: ["var(--font-inter)", ...defaultTheme.fontFamily.sans],
         mono: ["var(--font-inconsolata)", ...defaultTheme.fontFamily.mono],
       },
+      // The type scale itself lives in CSS variables in styles/globals.css.
       fontSize: {
-        title: ["1.6rem", "1"],
-        nav: ["1.2rem", "1"],
-        footer: ["1.1rem", "1.5"],
-        side: ["1.1rem", "1.54rem"],
+        body: ["var(--text-body)", "var(--leading-body)"],
+        small: ["var(--text-small)", "var(--leading-small)"],
+        "site-name": ["var(--text-site-name)", "1"],
       },
       colors: {
-        ink: "#111",
-        paper: "#fcfcfc",
+        ink: "#212121",
+        muted: "#757575",
+        paper: "#fff",
         link: "#036",
         code: "#600",
         selection: "#d8e8ff",
-        rule: "#ccc",
+        rule: "#e0e0e0",
+        "rule-strong": "#c4c4c4",
       },
     },
   },
