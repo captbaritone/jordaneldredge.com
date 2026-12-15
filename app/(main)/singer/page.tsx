@@ -1,9 +1,11 @@
 import { getSingerResume, type ResumeEntry } from "../../../lib/data";
 import PhotoCarousel, { type Photo } from "./PhotoCarousel";
 
-// Stage photos, newest first. All but Tosca are restored from the singer
-// page's earlier (2014–2020) carousel, as the 700×465 copies it served. The
-// carousel crops every photo to 3:2 so captions don't jump between slides.
+// Stage photos, newest first. The older ones are the photos from the singer
+// page's earlier (2014–2020) carousel; Papageno, Ottone and Edward are from
+// the full-size originals in the photo archive, resized to 1600px, and the
+// Pirate King is still the 700×465 copy that page served. The carousel crops
+// every photo to 3:2 so captions don't jump between slides.
 const PHOTOS: Photo[] = [
   {
     src: "/images/singer/tosca.jpg",
@@ -30,8 +32,8 @@ const PHOTOS: Photo[] = [
   },
   {
     src: "/images/singer/edward.jpg",
-    width: 700,
-    height: 465,
+    width: 1600,
+    height: 1064,
     alt: "Jordan as Edward, seated in dim amber light, looking down.",
     caption: (
       <>
@@ -42,8 +44,8 @@ const PHOTOS: Photo[] = [
   },
   {
     src: "/images/singer/papageno.jpg",
-    width: 700,
-    height: 465,
+    width: 1600,
+    height: 1070,
     alt: "Jordan as Papageno in a coat of bright feathers and an eggshell cap, sitting cross-legged behind a small chest on a dark stage.",
     caption: (
       <>
@@ -53,8 +55,8 @@ const PHOTOS: Photo[] = [
   },
   {
     src: "/images/singer/ottone.jpg",
-    width: 700,
-    height: 465,
+    width: 1600,
+    height: 1070,
     alt: "Jordan as Ottone in a waistcoat and tie, shouting as a pillow flies past in a blur, in front of a red curtain.",
     caption: (
       <>
