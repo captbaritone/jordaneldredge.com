@@ -1,4 +1,69 @@
 import { getSingerResume, type ResumeEntry } from "../../../lib/data";
+import PhotoCarousel, { type Photo } from "./PhotoCarousel";
+
+// Stage photos, newest first. All but Tosca are restored from the singer
+// page's earlier (2014–2020) carousel, as the 700×465 copies it served. The
+// carousel crops every photo to 3:2 so captions don't jump between slides.
+const PHOTOS: Photo[] = [
+  {
+    src: "/images/singer/tosca.jpg",
+    width: 2048,
+    height: 1536,
+    alt: "Jordan as Angelotti in a ragged brown coat, sprawled on the altar steps of a church set, with Castel Sant’Angelo painted behind him.",
+    caption: (
+      <>
+        Angelotti in <i>Tosca</i>, Cinnabar Theater/Pocket Opera, 2023
+      </>
+    ),
+  },
+  {
+    src: "/images/singer/pirate-king.jpg",
+    width: 700,
+    height: 465,
+    alt: "Jordan as the Pirate King in a red coat and skull-and-crossbones hat, between two other cast members on a seaside set.",
+    caption: (
+      <>
+        Pirate King in <i>Pirates of Penzance</i>, Lyric Theatre San Jose, 2012
+      </>
+    ),
+    credit: "Bob March",
+  },
+  {
+    src: "/images/singer/edward.jpg",
+    width: 700,
+    height: 465,
+    alt: "Jordan as Edward, seated in dim amber light, looking down.",
+    caption: (
+      <>
+        Edward in <i>The Witching Hour and a Half</i>, Miscreant’s Cabaret, 2009
+      </>
+    ),
+    credit: "Cody Giannotti",
+  },
+  {
+    src: "/images/singer/papageno.jpg",
+    width: 700,
+    height: 465,
+    alt: "Jordan as Papageno in a coat of bright feathers and an eggshell cap, sitting cross-legged behind a small chest on a dark stage.",
+    caption: (
+      <>
+        Papageno in <i>Die Zauberflöte</i>, San Francisco State University, 2005
+      </>
+    ),
+  },
+  {
+    src: "/images/singer/ottone.jpg",
+    width: 700,
+    height: 465,
+    alt: "Jordan as Ottone in a waistcoat and tie, shouting as a pillow flies past in a blur, in front of a red curtain.",
+    caption: (
+      <>
+        Ottone in <i>L’Incoronazione di Poppea</i>, San Francisco State
+        University, 2005
+      </>
+    ),
+  },
+];
 
 export const metadata = {
   title: "Singer Resume",
@@ -19,6 +84,7 @@ export default function Page() {
   return (
     <div className="markdown">
       <h1>Singer Resume</h1>
+      <PhotoCarousel photos={PHOTOS} />
       {upcoming.length > 0 && (
         <>
           <h2>Upcoming</h2>

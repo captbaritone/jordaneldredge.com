@@ -502,6 +502,147 @@ next-route-announcer {
   }
 }
 
+/* Stage photos on the singer page (app/(main)/singer/PhotoCarousel.tsx): a
+   strip that scrolls sideways and snaps to one photo at a time, with the
+   current caption in a fixed row below it and small arrows and dots beside
+   the caption. */
+.photo-carousel {
+  margin-bottom: 2.4rem;
+}
+
+.markdown .photo-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Scoped under .markdown to outrank the .markdown ul rules, which add a
+     bullet and an indent. */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.photo-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.photo-carousel-track:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 3px;
+}
+
+.markdown .photo-carousel-track > li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  margin: 0;
+}
+
+.photo-carousel figure {
+  margin: 0;
+}
+
+.photo-carousel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px theme("colors.rule");
+}
+
+/* Under the strip: the current caption on the left, controls on the right,
+   both lined up on the caption's first line. */
+.photo-carousel-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding-top: 0.6rem;
+}
+
+.photo-carousel-captions {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Opacity is set inline from the scroll position (PhotoCarousel.tsx). */
+.markdown .photo-carousel-captions > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 24px;
+  color: theme("colors.muted");
+}
+
+.photo-carousel .photo-credit {
+  display: block;
+}
+
+/* One row as tall as a caption line, so arrows and dots share a centre line
+   with the caption's first line. */
+.photo-carousel-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 24px;
+  gap: 0.2rem;
+  color: theme("colors.muted");
+}
+
+.photo-carousel-controls > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: color 150ms;
+}
+
+.photo-carousel-controls > button:hover:not(:disabled) {
+  color: rgb(var(--accent-rgb));
+}
+
+.photo-carousel-controls > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.photo-carousel-dots {
+  --dot: 7px;
+  --dot-gap: 6px;
+  position: relative;
+  display: flex;
+  gap: var(--dot-gap);
+}
+
+/* Slides one dot-step per photo, following --progress set on the carousel. */
+.photo-carousel-dot-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background-color: rgb(var(--accent-rgb));
+  transform: translateX(
+    calc(var(--progress, 0) * (var(--dot) + var(--dot-gap)))
+  );
+  pointer-events: none;
+}
+
+.photo-carousel-dots > button {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background-color: theme("colors.rule");
+  transition: background-color 150ms;
+}
+
+.photo-carousel-dots > button:hover {
+  background-color: theme("colors.muted");
+}
+
 .markdown .upcoming-show {
   margin-bottom: 1.2rem;
 }
