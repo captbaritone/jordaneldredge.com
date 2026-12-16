@@ -1,0 +1,378 @@
+/*
+ * Admin: the back room of the same house. It keeps the site's type, colors
+ * and dark mode, at a working density: Source Serif for titles and prose,
+ * Inter with tabular figures for tables and numbers. Status is a colored
+ * word, not a pill, and the only colors beyond the site's own are amber for
+ * drafts and red for destructive actions.
+ */
+
+/* Tables need more room than the 682px reading column. */
+.site-shell:has(.admin) {
+  max-width: calc(960px + 3rem);
+}
+
+@media (max-width: 860px) {
+  .site-shell:has(.admin) {
+    max-width: calc(960px + 2.4rem);
+  }
+}
+
+.admin {
+  --draft-rgb: 138 90 0; /* 5.9:1 on white */
+  --danger-rgb: 180 35 24; /* 6.6:1 on white */
+  font-family: theme("fontFamily.serif");
+  color: rgb(var(--ink-rgb));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(.site-shell) .admin {
+    --draft-rgb: 214 164 64; /* 7.9:1 on the dark paper */
+    --danger-rgb: 242 130 111; /* 7.0:1 */
+  }
+}
+
+.admin :is(a, button, select):focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- Header: title and section tabs ---------- */
+
+.admin-header {
+  padding-top: 2.5rem;
+  margin-bottom: 2.4rem;
+}
+
+@media (max-width: 600px) {
+  .admin-header {
+    padding-top: 1rem;
+  }
+}
+
+.admin-title {
+  font-size: var(--text-list-title);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 1.6rem;
+  border-bottom: 1px solid rgb(var(--rule-rgb));
+  font-size: var(--text-small);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-tabs a {
+  padding-bottom: 0.55rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: rgb(var(--muted-rgb));
+  white-space: nowrap;
+  transition: color 150ms;
+}
+
+.admin-tabs a:hover {
+  color: rgb(var(--ink-rgb));
+}
+
+.admin-tabs a[aria-current="page"] {
+  color: rgb(var(--ink-rgb));
+  border-bottom-color: rgb(var(--accent-rgb));
+}
+
+/* An empty list, in place of a table. */
+.admin-empty {
+  padding: 0.5rem 0;
+  border-top: 1px solid rgb(var(--rule-rgb));
+  color: rgb(var(--muted-rgb));
+}
+
+/* ---------- Toolbar: filters on the left, actions on the right ---------- */
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.4rem;
+}
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  font-size: var(--text-small);
+}
+
+.admin-filters a {
+  color: rgb(var(--muted-rgb));
+  transition: color 150ms;
+}
+
+.admin-filter-label {
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgb(var(--accent-rgb));
+}
+
+.admin-filters a:hover {
+  color: rgb(var(--ink-rgb));
+}
+
+.admin-filters a[aria-current="page"] {
+  color: rgb(var(--ink-rgb));
+}
+
+.admin-filters a[aria-current="page"] .admin-filter-label {
+  text-decoration-line: underline;
+}
+
+.admin-count {
+  margin-left: 0.35em;
+  font-family: theme("fontFamily.sans");
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--muted-rgb));
+}
+
+.admin-button {
+  font-size: var(--text-small);
+  line-height: 1.4;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgb(var(--rule-strong-rgb));
+  border-radius: 4px;
+  background-color: rgb(var(--paper-rgb));
+  color: rgb(var(--ink-rgb));
+  transition:
+    border-color 150ms,
+    color 150ms;
+}
+
+.admin-button:hover:not(:disabled) {
+  border-color: rgb(var(--accent-rgb));
+  color: rgb(var(--accent-rgb));
+}
+
+.admin-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Text-only buttons for row actions, styled like the links beside them. */
+.admin-text-button {
+  color: rgb(var(--accent-rgb));
+}
+
+.admin-text-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-text-button.is-quiet {
+  color: rgb(var(--muted-rgb));
+}
+
+.admin-text-button.is-danger {
+  color: rgb(var(--danger-rgb));
+}
+
+.admin-text-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.admin-note {
+  font-size: 13.5px;
+  color: rgb(var(--muted-rgb));
+}
+
+/* A status message beside a button, spaced only when it has something to
+   say (the empty element stays in place as a live region). */
+.admin-note.is-beside:not(:empty) {
+  margin-right: 0.8rem;
+}
+
+.admin-note.is-error {
+  color: rgb(var(--danger-rgb));
+}
+
+/* ---------- Tables ---------- */
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: theme("fontFamily.sans");
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table th {
+  padding: 0 1.2rem 0.5rem 0;
+  border-bottom: 1px solid rgb(var(--rule-strong-rgb));
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  color: rgb(var(--muted-rgb));
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.65rem 1.2rem 0.65rem 0;
+  border-bottom: 1px solid rgb(var(--rule-rgb));
+  vertical-align: baseline;
+}
+
+.admin-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgb(var(--ink-rgb) / 0.025);
+}
+
+.admin-table .admin-primary {
+  font-family: theme("fontFamily.serif");
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.admin-table .admin-primary a {
+  color: rgb(var(--ink-rgb));
+  text-decoration-color: rgb(var(--accent-rgb));
+  text-underline-offset: 3px;
+}
+
+.admin-table .admin-primary a:hover {
+  text-decoration-line: underline;
+}
+
+/* Secondary line under a title: a path, a display name. */
+.admin-table .admin-sub {
+  display: block;
+  margin-top: 0.1rem;
+  font-family: theme("fontFamily.sans");
+  font-size: 13.5px;
+  color: rgb(var(--muted-rgb));
+  overflow-wrap: anywhere;
+}
+
+.admin-table .admin-muted {
+  color: rgb(var(--muted-rgb));
+  white-space: nowrap;
+}
+
+.admin-table .admin-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-actions > * + * {
+  margin-left: 1rem;
+}
+
+.admin-actions a {
+  color: rgb(var(--accent-rgb));
+}
+
+.admin-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Draft and Archived, after a title. Published needs no marker. */
+.admin-status {
+  margin-left: 0.5rem;
+  font-family: theme("fontFamily.sans");
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgb(var(--muted-rgb));
+}
+
+.admin-status.is-draft {
+  color: rgb(var(--draft-rgb));
+}
+
+/* On phones each row becomes a small block: the title and the number
+   beside it on top, everything else on its own line below. */
+@media (max-width: 600px) {
+  .admin-table thead,
+  .admin-table .admin-wide-only {
+    display: none;
+  }
+
+  .admin-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 0.3rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgb(var(--rule-rgb));
+  }
+
+  .admin-table td {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+  }
+
+  .admin-table td.admin-primary {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .admin-table td.admin-num {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .admin-table .admin-actions {
+    text-align: left;
+  }
+
+  .admin-table .admin-actions:empty {
+    display: none;
+  }
+}
+
+/* Inline select, matching the search page's sort menu. */
+.admin-select {
+  font-size: 14px;
+  padding: 0.15rem 1.7rem 0.15rem 0.5rem;
+  border: 1px solid rgb(var(--rule-rgb));
+  border-radius: 4px;
+  appearance: none;
+  background-color: rgb(var(--paper-rgb));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23757575' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 9px 5px;
+  color: rgb(var(--ink-rgb));
+  cursor: pointer;
+}
+
+.admin-select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Room for "Debug Reindexing…", so the other columns don't shift while a
+   reindex runs. */
+.admin-table th.admin-actions.has-reindex {
+  width: 9.5rem;
+}

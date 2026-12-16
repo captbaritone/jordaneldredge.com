@@ -1,122 +1,82 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { prepare, sql } from "../../../../lib/db";
 import { userCanViewAnyPaste } from "../../../../lib/session";
 import { notFound } from "next/navigation";
 import { Bytes } from "../../../../lib/components/Bytes";
-import DateString, { TimeString } from "../../../../lib/components/DateString";
+import { getAllPastes } from "../data";
+import { allowedInDev } from "../access";
+import { fullTime, timeAgo } from "../format";
 
 export const metadata: Metadata = {
-  title: "All Pastes",
+  title: "Pastes",
 };
 
 export default async function AdminPastes() {
-  // Check permissions
-  const canViewAnyPaste = await userCanViewAnyPaste();
-  if (!canViewAnyPaste) {
+  if (!(await allowedInDev(userCanViewAnyPaste))) {
     notFound();
   }
-
-  // Get all pastes
-  const pastes = await getAllPastes();
+  const pastes = getAllPastes();
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <h2>All Pastes</h2>
+    <>
+      <div className="admin-toolbar">
+        <p className="admin-note">Every paste, by any account, newest first.</p>
+        <Link href="/paste/create" className="admin-button">
+          New paste
+        </Link>
       </div>
 
-      <table className="w-full">
-        <thead>
-          <tr className="bg-gray-100 dark:bg-white/5">
-            <th className="px-4 py-2 text-left">ID</th>
-            <th className="px-4 py-2 text-left">File Name</th>
-            <th className="px-4 py-2 text-left">Author</th>
-            <th className="px-4 py-2 text-left">Created</th>
-            <th className="px-4 py-2 text-left">Size</th>
-            <th className="px-4 py-2 text-left">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pastes.map((paste) => (
-            <tr key={paste.id} className="border-t">
-              <td className="px-4 py-2">{paste.id}</td>
-              <td className="px-4 py-2">
-                <Link
-                  href={`/paste/${paste.id}/`}
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {paste.file_name || "<unnamed>"}
-                </Link>
-              </td>
-              <td className="px-4 py-2">
-                {paste.username ? (
-                  <Link
-                    href={`/admin/users?search=${paste.username}`}
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+      {pastes.length === 0 ? (
+        <p className="admin-empty">
+          No pastes yet. Make one with the button above or the je CLI.
+        </p>
+      ) : (
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Owner</th>
+                <th className="admin-wide-only">Created</th>
+                <th className="admin-num">Size</th>
+                <th className="admin-actions">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {pastes.map((paste) => (
+                <tr key={paste.id}>
+                  <td className="admin-primary">
+                    <Link href={`/paste/${paste.id}/`}>
+                      {paste.fileName || "Untitled paste"}
+                    </Link>
+                  </td>
+                  <td className="admin-muted">
+                    {paste.username ?? `Deleted account #${paste.authorId}`}
+                  </td>
+                  <td
+                    className="admin-muted admin-wide-only"
+                    title={fullTime(paste.createdAt)}
                   >
-                    {paste.username}
-                  </Link>
-                ) : (
-                  <span className="text-gray-400">User #{paste.author_id}</span>
-                )}
-              </td>
-              <td className="px-4 py-2">
-                <DateString date={new Date(paste.created_at)} />{" "}
-                <TimeString date={new Date(paste.created_at)} />
-              </td>
-              <td className="px-4 py-2">
-                <Bytes bytes={paste.size} />
-              </td>
-              <td className="px-4 py-2">
-                <Link
-                  href={`/paste/${paste.id}/`}
-                  className="text-blue-600 dark:text-blue-400 hover:underline mr-2"
-                >
-                  View
-                </Link>
-                <Link
-                  href={`/paste/${paste.id}/${paste.file_name}`}
-                  className="text-blue-600 dark:text-blue-400 hover:underline mr-2"
-                >
-                  Raw
-                </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                    {timeAgo(paste.createdAt)}
+                  </td>
+                  <td className="admin-muted admin-num">
+                    <Bytes bytes={paste.size} />
+                  </td>
+                  <td className="admin-actions">
+                    {paste.fileName && (
+                      <Link href={`/paste/${paste.id}/${paste.fileName}`}>
+                        Raw
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
   );
-}
-
-// Query to get all pastes with user information
-const GET_ALL_PASTES = prepare<
-  [],
-  {
-    id: number;
-    file_name: string;
-    size: number;
-    created_at: number;
-    author_id: number;
-    username: string;
-  }
->(sql`
-  SELECT
-    p.id,
-    p.file_name,
-    octet_length (p.content) AS size,
-    p.created_at,
-    p.author_id,
-    u.username
-  FROM
-    pastes p
-    LEFT JOIN users u ON p.author_id = u.id
-  ORDER BY
-    p.created_at DESC
-`);
-
-// Function to get all pastes
-async function getAllPastes() {
-  return GET_ALL_PASTES.all();
 }

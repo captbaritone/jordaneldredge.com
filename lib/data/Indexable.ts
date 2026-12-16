@@ -59,9 +59,12 @@ export type IndexableConcrete = {
 export async function reindex({
   force = false,
   filter = null,
+  only,
 }: {
   force?: boolean;
   filter: string | null;
+  // Index exactly this item. `filter` matches any slug containing it.
+  only?: { pageType: PageType; slug: string };
 }) {
   console.log("REINDEX", { force });
   const providers = [new NoteProvider(), new PostProvider()];
@@ -70,6 +73,12 @@ export async function reindex({
     for (const stub of await provider.enumerate()) {
       stubIDs.add(getStubId(stub.pageType, stub.slug));
       if (filter && !stub.slug.includes(filter)) {
+        continue;
+      }
+      if (
+        only &&
+        (stub.pageType !== only.pageType || stub.slug !== only.slug)
+      ) {
         continue;
       }
       const row = GET_LAST_UPDATED_PAGE_AND_SLUG.get(stub);

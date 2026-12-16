@@ -1,79 +1,61 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateUserRole } from "./actions";
 import { UserRole } from "../../../../lib/roles";
 
-interface Role {
-  name: UserRole;
-  description: string;
-}
-
-interface UserRoleFormProps {
-  userId: number;
-  currentRole: UserRole;
-  roles: Role[];
-}
-
+// A role menu that saves as soon as it changes.
 export default function UserRoleForm({
   userId,
+  username,
   currentRole,
   roles,
-}: UserRoleFormProps) {
+  disabled = false,
+}: {
+  userId: number;
+  username: string;
+  currentRole: UserRole;
+  roles: UserRole[];
+  disabled?: boolean;
+}) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  // Form action that will be called when the form is submitted
-  async function formAction(formData: FormData) {
-    const newRole = formData.get("role") as UserRole;
-
-    if (newRole === currentRole) {
-      return;
-    }
-
-    startTransition(async () => {
-      try {
-        await updateUserRole(userId, newRole);
-        router.refresh();
-      } catch (error) {
-        console.error("Failed to update role:", error);
-      }
-    });
-  }
-
-  // Handle change event to auto-submit the form
-  function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    if (e.target.value !== currentRole) {
-      const form = e.target.form;
-      if (form) {
-        form.requestSubmit();
-      }
-    }
-  }
-
   return (
-    <form action={formAction} className="flex items-center">
+    <span className="flex flex-wrap items-baseline gap-x-2">
       <select
-        name="role"
+        className="admin-select"
+        aria-label={`Role for ${username}`}
         defaultValue={currentRole}
-        onChange={handleChange}
-        disabled={isPending}
-        className="p-1 border rounded text-sm w-32 min-w-max"
-        title="Change user role"
+        disabled={disabled || isPending}
+        onChange={(e) => {
+          const role = e.target.value as UserRole;
+          setError(null);
+          startTransition(async () => {
+            try {
+              await updateUserRole(userId, role);
+              router.refresh();
+            } catch {
+              e.target.value = currentRole;
+              setError("Role not changed.");
+            }
+          });
+        }}
       >
         {roles.map((role) => (
-          <option key={role.name} value={role.name}>
-            {role.name}
+          <option key={role} value={role}>
+            {role[0].toUpperCase() + role.slice(1)}
           </option>
         ))}
       </select>
-
-      {isPending && (
-        <span className="ml-2 text-xs text-gray-600 dark:text-muted">
-          Updating...
+      {isPending && <span className="admin-note">Saving…</span>}
+      {error && (
+        <span className="admin-note is-error" role="alert">
+          {error}
         </span>
       )}
-    </form>
+    </span>
   );
 }

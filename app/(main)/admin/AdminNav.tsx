@@ -3,61 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function AdminNav() {
-  const pathname = usePathname();
+const SECTIONS = [
+  { href: "/admin/content", label: "Content" },
+  { href: "/admin/pastes", label: "Pastes" },
+  { href: "/admin/users", label: "Users" },
+];
 
-  // Helper function to determine if a link is active
-  const isActive = (path: string) => {
-    if (path === "/admin") {
-      return pathname === "/admin";
-    }
-    return pathname?.startsWith(path);
-  };
+// Section tabs under the Admin title. Styles: .admin-tabs in admin.css.
+export default function AdminNav() {
+  const pathname = usePathname()?.replace(/\/$/, "") ?? "";
 
   return (
-    <nav className="flex gap-4 text-sm border-b pb-2">
-      <Link
-        href="/admin"
-        className={`font-medium hover:underline mr-4 ${
-          isActive("/admin")
-            ? "text-blue-600 dark:text-blue-400 font-semibold"
-            : ""
-        }`}
-      >
-        Dashboard
-      </Link>
-      <div className="h-6 border-r mr-4"></div>
-      <Link
-        href="/admin/users"
-        className={`hover:underline ${
-          isActive("/admin/users")
-            ? "text-blue-600 dark:text-blue-400 font-semibold"
-            : ""
-        }`}
-      >
-        Users
-      </Link>
-      <Link
-        href="/admin/pastes"
-        className={`hover:underline ${
-          isActive("/admin/pastes")
-            ? "text-blue-600 dark:text-blue-400 font-semibold"
-            : ""
-        }`}
-      >
-        Pastes
-      </Link>
-      <Link
-        href="/admin/content"
-        className={`hover:underline ${
-          isActive("/admin/content")
-            ? "text-blue-600 dark:text-blue-400 font-semibold"
-            : ""
-        }`}
-      >
-        Content
-      </Link>
-      {/* Add more admin links as needed */}
+    <nav className="admin-tabs" aria-label="Admin sections">
+      {SECTIONS.map(({ href, label }) => {
+        const current = pathname === href || pathname.startsWith(href + "/");
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={current ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -1,81 +1,98 @@
-import { userCanManageRoles } from "../../../../lib/session";
+import { getSession, userCanManageRoles } from "../../../../lib/session";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import UserRoleForm from "./UserRoleForm";
 import DeleteUserButton from "./DeleteUserButton";
-import { getAllRoles, ROLE_DESCRIPTIONS } from "../../../../lib/roles";
+import { getAllRoles } from "../../../../lib/roles";
 import { User } from "../../../../lib/data/User";
+import { fullTime, parseDbTime, shortDate, timeAgo } from "../format";
+import { allowedInDev } from "../access";
 
 export const metadata: Metadata = {
-  title: "Manage Users",
+  title: "Users",
 };
 
 export default async function ManageUsers() {
-  const canManageRoles = await userCanManageRoles();
-  if (!canManageRoles) {
+  if (!(await allowedInDev(userCanManageRoles))) {
     notFound();
   }
-
-  // Get all users with their detailed information
+  const { userId: currentUserId } = await getSession();
   const users = User.findAll();
-
-  // Get all available roles with descriptions
-  const roles = getAllRoles().map((role) => ({
-    name: role,
-    description: ROLE_DESCRIPTIONS[role],
-  }));
+  const roles = getAllRoles().filter((role) => role !== "anonymous");
 
   return (
-    <div className="markdown">
-      <h1>Manage Users</h1>
-      <p>View and manage users registered on the site.</p>
+    <>
+      <div className="admin-toolbar">
+        <p className="admin-note">
+          Trusted accounts can make pastes. Admins can do everything here.
+        </p>
+      </div>
 
-      <table className="w-full border-collapse my-4 text-sm">
-        <thead>
-          <tr className="bg-gray-100 dark:bg-white/5">
-            <th className="p-2 text-left">Username</th>
-            <th className="p-2 text-left">Display Name</th>
-            <th className="p-2 text-left">Role</th>
-            <th className="p-2 text-left">Created</th>
-            <th className="p-2 text-left">Last Login</th>
-            <th className="p-2 text-left">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <tr
-              key={user.id}
-              className="border-t border-gray-300 dark:border-white/20 hover:bg-gray-50"
-            >
-              <td className="p-2 font-medium">{user.username}</td>
-              <td className="p-2">{user.display_name || "-"}</td>
-              <td className="p-2">
-                <UserRoleForm
-                  userId={user.id}
-                  currentRole={user.role}
-                  roles={roles}
-                />
-              </td>
-              <td className="p-2 text-gray-600 dark:text-muted">
-                {new Date(user.created_at).toLocaleDateString()}
-              </td>
-              <td className="p-2 text-gray-600 dark:text-muted">
-                {user.last_login
-                  ? new Date(user.last_login).toLocaleDateString()
-                  : "Never"}
-              </td>
-              <td className="p-2">
-                {/* Don't allow deleting admin users */}
-                {user.role === "admin" ? (
-                  <span className="text-gray-400 text-sm">Administrator</span>
-                ) : (
-                  <DeleteUserButton userId={user.id} username={user.username} />
-                )}
-              </td>
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Role</th>
+              <th className="admin-wide-only">Joined</th>
+              <th className="admin-num">Last sign-in</th>
+              <th className="admin-actions">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {users.map((user) => {
+              const isYou = user.id === currentUserId;
+              const joined = parseDbTime(user.created_at);
+              const lastLogin =
+                user.last_login != null ? parseDbTime(user.last_login) : null;
+              return (
+                <tr key={user.id}>
+                  <td className="admin-primary">
+                    {user.display_name || user.username}
+                    {isYou && <span className="admin-status">You</span>}
+                    {user.display_name &&
+                      user.display_name !== user.username && (
+                        <span className="admin-sub">{user.username}</span>
+                      )}
+                  </td>
+                  <td>
+                    <UserRoleForm
+                      userId={user.id}
+                      username={user.username}
+                      currentRole={user.role}
+                      roles={roles}
+                      // Changing your own role could lock you out of this page.
+                      disabled={isYou}
+                    />
+                  </td>
+                  <td
+                    className="admin-muted admin-wide-only"
+                    title={fullTime(joined)}
+                  >
+                    {shortDate(joined)}
+                  </td>
+                  <td
+                    className="admin-muted admin-num"
+                    title={lastLogin ? fullTime(lastLogin) : undefined}
+                  >
+                    {lastLogin ? timeAgo(lastLogin) : "Never"}
+                  </td>
+                  <td className="admin-actions">
+                    {user.role !== "admin" && (
+                      <DeleteUserButton
+                        userId={user.id}
+                        username={user.username}
+                      />
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

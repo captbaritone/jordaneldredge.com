@@ -1,8 +1,11 @@
-// Format bytes as a human-readable string.
+// Format bytes as a human-readable string: "3 bytes", "4.7 KB", "12 MB".
 export function Bytes({ bytes }: { bytes: number }) {
-  const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
-  if (bytes == 0) return "0 Byte";
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-
-  return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+  if (bytes < 1024) return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
+  const sizes = ["KB", "MB", "GB", "TB"];
+  const i = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)) - 1,
+    sizes.length - 1,
+  );
+  const value = bytes / Math.pow(1024, i + 1);
+  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${sizes[i]}`;
 }

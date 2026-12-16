@@ -1,95 +1,84 @@
 "use client";
 
-import { useTransition, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { deleteUser } from "./actions";
 
-interface DeleteUserButtonProps {
-  userId: number;
-  username: string;
-}
-
+// "Delete" asks for confirmation in place, in the same table cell, rather
+// than in a modal.
 export default function DeleteUserButton({
   userId,
   username,
-}: DeleteUserButtonProps) {
-  const [isPending, startTransition] = useTransition();
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+}: {
+  userId: number;
+  username: string;
+}) {
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
-  const openConfirm = () => setIsConfirmOpen(true);
-  const closeConfirm = () => setIsConfirmOpen(false);
+  // Focus the safe choice when the confirmation appears.
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+  }, [confirming]);
 
-  // Form action that will be called when the form is submitted
-  async function formAction(_formData: FormData) {
-    setError(null);
-
-    startTransition(async () => {
-      try {
-        const result = await deleteUser(userId);
-        closeConfirm();
-
-        // Show alert with success message
-        alert(result.message);
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to delete user";
-        setError(errorMessage);
-
-        // Show alert with error message
-        alert(`Error: ${errorMessage}`);
-      }
-    });
-  }
-
-  return (
-    <>
+  if (!confirming) {
+    return (
       <button
-        onClick={openConfirm}
-        className="text-red-600 dark:text-red-400 hover:text-red-800 font-medium text-sm"
-        aria-label={`Delete user ${username}`}
+        type="button"
+        className="admin-text-button is-danger"
+        onClick={() => setConfirming(true)}
+        aria-label={`Delete ${username}`}
       >
         Delete
       </button>
+    );
+  }
 
-      {isConfirmOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-paper rounded-lg p-6 max-w-md shadow-xl">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-ink mb-4">
-              Confirm User Deletion
-            </h3>
-            <p className="mb-4">
-              Are you sure you want to delete user <strong>{username}</strong>?
-              This action cannot be undone.
-            </p>
-
-            {error && (
-              <div className="mb-4 p-2 bg-red-100 dark:bg-red-900/40 border border-red-200 dark:border-red-900 rounded text-red-700 dark:text-red-300 text-sm">
-                {error}
-              </div>
-            )}
-
-            <form action={formAction}>
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={closeConfirm}
-                  className="px-4 py-2 border border-gray-300 dark:border-white/20 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-ink bg-white dark:bg-paper hover:bg-gray-50 focus:outline-none"
-                  disabled={isPending}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none"
-                  disabled={isPending}
-                >
-                  {isPending ? "Deleting..." : "Delete User"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </>
+  return (
+    <span
+      className="inline-flex flex-wrap items-baseline justify-end gap-x-4"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setConfirming(false);
+      }}
+    >
+      <span className="admin-note">
+        {error ?? `Delete ${username}? This can't be undone.`}
+      </span>
+      <button
+        type="button"
+        className="admin-text-button is-danger"
+        disabled={isPending}
+        onClick={() => {
+          setError(null);
+          startTransition(async () => {
+            try {
+              await deleteUser(userId);
+              router.refresh();
+            } catch (err) {
+              setError(
+                err instanceof Error ? err.message : "Account not deleted.",
+              );
+            }
+          });
+        }}
+      >
+        {isPending ? "Deleting…" : "Delete account"}
+      </button>
+      <button
+        ref={cancelRef}
+        type="button"
+        className="admin-text-button is-quiet"
+        disabled={isPending}
+        onClick={() => {
+          setConfirming(false);
+          setError(null);
+        }}
+      >
+        Cancel
+      </button>
+    </span>
   );
 }

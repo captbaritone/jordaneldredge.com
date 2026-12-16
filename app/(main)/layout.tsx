@@ -74,7 +74,7 @@ export default async function Layout({ children }) {
         {session.userId && (
           <>
             <br />
-            <Link href="/admin/">Admin Dashboard</Link>
+            <Link href="/admin/content/">Admin</Link>
           </>
         )}
       </footer>
