@@ -1,4 +1,6 @@
-"use server";
+// Not a server action ("use server"): reindex has no permission check of
+// its own, so it must only be reachable through callers that check, such as
+// the admin's actions in app/(main)/admin/content/actions.ts.
 import { updateRank } from "./Ranking";
 import { db, sql, prepare } from "../db";
 

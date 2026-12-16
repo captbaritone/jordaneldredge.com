@@ -4,7 +4,7 @@ import { SiteUrl } from "../../../../../lib/data/SiteUrl";
 import { TagSet } from "../../../../../lib/data/TagSet";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import ReindexButton from "./ReindexButton";
+import ReindexItemButton from "../../../admin/content/ReindexItemButton";
 import { Bytes } from "../../../../../lib/components/Bytes";
 import { VC } from "../../../../../lib/VC";
 
@@ -29,7 +29,11 @@ export default async function DebugContent(props) {
 
   return (
     <div className="markdown pb-4">
-      {item.pageType() === "note" && <ReindexButton slug={item.slug()} />}
+      <ReindexItemButton
+        pageType={item.pageType()}
+        slug={item.slug()}
+        title={item.title()}
+      />
       <Section title={<>Debug Content ({item.id()})</>}>
         <table>
           <tbody>
